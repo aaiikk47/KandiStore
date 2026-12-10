@@ -8,7 +8,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("push", (event) => {
     let data = {
-        title: "New Buy Now Request — KandiStore",
+        title: "New Order",
         body: "A buyer is interested in your listing. Tap to view.",
         url: "/store/orders",
     };
@@ -28,6 +28,7 @@ self.addEventListener("push", (event) => {
             body: data.body,
             icon: "/android-chrome-192x192.png",
             badge: "/favicon-32x32.png",
+            ...(data.tag ? { tag: data.tag } : {}),
             data: { url: data.url || "/store/orders" },
             vibrate: [200, 100, 200],
         })
