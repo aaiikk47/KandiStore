@@ -34,13 +34,29 @@ export default function Dashboard() {
     const myRequests = buyNowRequests.filter((r) => r.storeId === store?.id);
     const newRequestsCount = myRequests.filter((r) => r.status === "NEW").length;
 
-    const [notifStatus, setNotifStatus] = useState("default");
+    const [isPushEnabled, setIsPushEnabled] = useState(false);
     const [subscribing, setSubscribing] = useState(false);
 
     useEffect(() => {
-        if (typeof window !== "undefined" && "Notification" in window) {
-            setNotifStatus(Notification.permission);
-        }
+        let mounted = true;
+        const checkPushStatus = async () => {
+            if (typeof window === "undefined" || !("Notification" in window)) return;
+            if (Notification.permission !== "granted") return;
+            if (!("serviceWorker" in navigator)) return;
+            try {
+                const registration = await navigator.serviceWorker.ready;
+                const subscription = await registration.pushManager.getSubscription();
+                if (mounted && subscription) {
+                    setIsPushEnabled(true);
+                }
+            } catch {
+                // Ignore service worker check errors
+            }
+        };
+        checkPushStatus();
+        return () => {
+            mounted = false;
+        };
     }, []);
 
     const enablePushNotifications = async () => {
@@ -61,7 +77,6 @@ export default function Dashboard() {
         setSubscribing(true);
         try {
             const permission = await Notification.requestPermission();
-            setNotifStatus(permission);
             if (permission !== "granted") {
                 toast.error("Notification permission was not granted.");
                 return;
@@ -91,6 +106,7 @@ export default function Dashboard() {
                 return;
             }
 
+            setIsPushEnabled(true);
             toast.success("Mobile push notifications enabled! You'll get alerts on Buy Now orders.");
         } catch {
             toast.error("Could not enable push notifications on this browser.");
@@ -118,21 +134,6 @@ export default function Dashboard() {
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
-                    <button
-                        type="button"
-                        disabled={subscribing}
-                        onClick={enablePushNotifications}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-900 text-sm font-semibold transition-transform duration-150 disabled:opacity-60"
-                    >
-                        <AppIcon name="bell" size={16} color={notifStatus === "granted" ? "emerald" : "ink"} />
-                        <span>
-                            {subscribing
-                                ? "Enabling..."
-                                : notifStatus === "granted"
-                                ? "Notifications Enabled"
-                                : "Enable Notifications"}
-                        </span>
-                    </button>
                     <Link
                         href="/store/add-product"
                         className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white text-sm font-semibold transition-transform duration-150"
@@ -143,23 +144,32 @@ export default function Dashboard() {
                 </div>
             </div>
 
-            {/* PWA Push Notification Info Banner */}
-            <div className="bg-slate-950 text-white rounded-xl p-5 flex items-start gap-3">
-                <div className="p-2 rounded-lg bg-white/10 shrink-0">
-                    <AppIcon name="bell" size={20} color="white" />
+            {/* PWA Push Notification Alert Card — auto-hides once enabled */}
+            {!isPushEnabled && (
+                <div className="bg-slate-950 text-white rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-start gap-3">
+                        <div className="p-2 rounded-lg bg-white/10 shrink-0">
+                            <AppIcon name="bell" size={20} color="white" />
+                        </div>
+                        <div>
+                            <p className="font-semibold text-sm">Get Instant Mobile Order Alerts</p>
+                            <p className="text-xs text-slate-300 mt-0.5">
+                                Add KandiStore to your phone&apos;s Home Screen and enable
+                                notifications so you never miss a Buy Now request.
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        disabled={subscribing}
+                        onClick={enablePushNotifications}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-sm font-semibold transition-transform duration-150 shrink-0 disabled:opacity-60"
+                    >
+                        <AppIcon name="bell" size={16} color="white" />
+                        <span>{subscribing ? "Enabling..." : "Enable Notifications"}</span>
+                    </button>
                 </div>
-                <div>
-                    <p className="font-semibold text-sm">
-                        {notifStatus === "granted"
-                            ? "Mobile Push Notifications Active"
-                            : "Get Instant Mobile Order Alerts"}
-                    </p>
-                    <p className="text-xs text-slate-300 mt-0.5">
-                        Add KandiStore to your phone&apos;s Home Screen and tap Enable Notifications
-                        above so you never miss a Buy Now request.
-                    </p>
-                </div>
-            </div>
+            )}
 
             {/* Summary Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

@@ -11,6 +11,7 @@ import { updateStore, removeStore } from "@/lib/features/marketplace/marketplace
 import { setProduct } from "@/lib/features/product/productSlice";
 import { createClient } from "@/lib/supabase/client";
 import { mapStoreFromDb } from "@/lib/supabase/mappers";
+import { compressImageForUpload } from "@/lib/imageCompress";
 import AppIcon from "@/components/AppIcon";
 import CustomSelect from "@/components/CustomSelect";
 
@@ -100,11 +101,16 @@ export default function SellerProfilePage() {
             let uploadedLogoUrl = typeof store.logo === "string" ? store.logo : null;
 
             if (logoFile) {
-                const ext = (logoFile.name.split(".").pop() || "jpg").toLowerCase();
+                const compressedLogo = await compressImageForUpload(logoFile, 512, 0.85);
+                const ext = (compressedLogo.name.split(".").pop() || "jpg").toLowerCase();
                 const path = `${authUser.id}/logo-${Date.now()}.${ext}`;
                 const { error: uploadErr } = await supabase.storage
                     .from("listing-images")
-                    .upload(path, logoFile, { upsert: true });
+                    .upload(path, compressedLogo, {
+                        upsert: true,
+                        contentType: compressedLogo.type || "image/jpeg",
+                        cacheControl: "31536000",
+                    });
 
                 if (uploadErr) {
                     toast.error(`Logo upload failed: ${uploadErr.message}`);
@@ -218,6 +224,7 @@ export default function SellerProfilePage() {
                                 required
                                 value={form.name}
                                 onChange={onChange}
+                                placeholder="e.g. Aishath's Kitchen / Coral Cafe"
                                 className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
                             />
                         </div>
@@ -249,6 +256,7 @@ export default function SellerProfilePage() {
                                 required
                                 value={form.contact}
                                 onChange={onChange}
+                                placeholder="e.g. +960 7781234"
                                 className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
                             />
                         </div>
@@ -263,6 +271,7 @@ export default function SellerProfilePage() {
                                 required
                                 value={form.email}
                                 onChange={onChange}
+                                placeholder="you@example.com"
                                 className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
                             />
                         </div>
@@ -278,6 +287,7 @@ export default function SellerProfilePage() {
                             dir="auto"
                             value={form.address}
                             onChange={onChange}
+                            placeholder="e.g. Harbor Front, Kanditheemu"
                             className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
                         />
                     </div>
@@ -292,6 +302,7 @@ export default function SellerProfilePage() {
                             rows={3}
                             value={form.description}
                             onChange={onChange}
+                            placeholder="Tell buyers what you sell or your opening hours..."
                             className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
                         />
                     </div>
@@ -325,6 +336,7 @@ export default function SellerProfilePage() {
                                 name="bmlAccountName"
                                 value={form.bmlAccountName}
                                 onChange={onChange}
+                                placeholder="Account holder name"
                                 className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
                             />
                         </div>
@@ -336,6 +348,7 @@ export default function SellerProfilePage() {
                                 name="bmlAccountNumber"
                                 value={form.bmlAccountNumber}
                                 onChange={onChange}
+                                placeholder="7730XXXXXXXXX"
                                 className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
                             />
                         </div>
@@ -350,6 +363,7 @@ export default function SellerProfilePage() {
                                 name="mibAccountName"
                                 value={form.mibAccountName}
                                 onChange={onChange}
+                                placeholder="Account holder name"
                                 className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
                             />
                         </div>
@@ -361,6 +375,7 @@ export default function SellerProfilePage() {
                                 name="mibAccountNumber"
                                 value={form.mibAccountNumber}
                                 onChange={onChange}
+                                placeholder="9010XXXXXXXXXXXXX"
                                 className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
                             />
                         </div>
@@ -395,6 +410,7 @@ export default function SellerProfilePage() {
                                 dir="auto"
                                 value={form.deliveryNote}
                                 onChange={onChange}
+                                placeholder="e.g. Free delivery after 4 PM or MVR 10 fee"
                                 className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
                             />
                         </div>

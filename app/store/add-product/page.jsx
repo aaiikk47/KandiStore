@@ -10,6 +10,7 @@ import { ISLAND_CATEGORIES } from "@/lib/kanditheemu";
 import { addProduct } from "@/lib/features/product/productSlice";
 import { createClient } from "@/lib/supabase/client";
 import { mapProductFromDb } from "@/lib/supabase/mappers";
+import { compressImageForUpload } from "@/lib/imageCompress";
 import AppIcon from "@/components/AppIcon";
 import CustomSelect from "@/components/CustomSelect";
 
@@ -57,24 +58,28 @@ export default function StoreAddProduct() {
         setSubmitting(true);
         try {
             const supabase = createClient();
-            const uploadedUrls = [];
 
-            for (let i = 0; i < imageFiles.length; i++) {
-                const file = imageFiles[i];
-                const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-                const path = `${authUser.id}/listing-${Date.now()}-${i}.${ext}`;
-                const { error: uploadErr } = await supabase.storage
-                    .from("listing-images")
-                    .upload(path, file, { upsert: false });
+            // Compress & upload all images in parallel for fast publishing
+            const uploadedUrls = await Promise.all(
+                imageFiles.map(async (rawFile, i) => {
+                    const file = await compressImageForUpload(rawFile);
+                    const ext = (file.name.split(".").pop() || "webp").toLowerCase();
+                    const path = `${authUser.id}/listing-${Date.now()}-${i}.${ext}`;
+                    const { error: uploadErr } = await supabase.storage
+                        .from("listing-images")
+                        .upload(path, file, {
+                            upsert: false,
+                            contentType: file.type || "image/webp",
+                            cacheControl: "31536000",
+                        });
 
-                if (uploadErr) {
-                    toast.error(`Image upload failed: ${uploadErr.message}`);
-                    setSubmitting(false);
-                    return;
-                }
-                const { data: pub } = supabase.storage.from("listing-images").getPublicUrl(path);
-                if (pub?.publicUrl) uploadedUrls.push(pub.publicUrl);
-            }
+                    if (uploadErr) {
+                        throw new Error(`Image upload failed: ${uploadErr.message}`);
+                    }
+                    const { data: pub } = supabase.storage.from("listing-images").getPublicUrl(path);
+                    return pub?.publicUrl || null;
+                })
+            ).then((urls) => urls.filter(Boolean));
 
             const { data: inserted, error } = await supabase
                 .from("products")
@@ -105,6 +110,8 @@ export default function StoreAddProduct() {
             dispatch(addProduct(mapped));
             toast.success(`Published! Public Item Code: ${mapped.itemCode}`);
             router.push("/store/manage-product");
+        } catch (err) {
+            toast.error(err?.message || "Could not publish listing.");
         } finally {
             setSubmitting(false);
         }
