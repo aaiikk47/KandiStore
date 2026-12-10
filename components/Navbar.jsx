@@ -29,9 +29,13 @@ const Navbar = () => {
             <div className="mx-4 sm:mx-6">
                 <div className="flex items-center justify-between gap-3 max-w-7xl mx-auto py-3">
                     <Link href="/" className="flex items-center gap-2.5 shrink-0">
-                        <span className="size-9 rounded-lg bg-emerald-700 text-white font-bold text-xs tracking-wider flex items-center justify-center">
-                            KND
-                        </span>
+                        <img
+                            src="/logo-website-256.png"
+                            alt="KandiStore"
+                            width={38}
+                            height={38}
+                            className="size-9.5 object-contain shrink-0"
+                        />
                         <div className="leading-tight">
                             <p className="text-[17px] font-semibold tracking-tight text-slate-950">
                                 Kandi<span className="text-emerald-600">Store</span>

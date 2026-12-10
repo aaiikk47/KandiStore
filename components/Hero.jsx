@@ -20,7 +20,7 @@ const Hero = () => {
     };
 
     return (
-        <section className="bg-white">
+        <section className="bg-[#F6F9FF] border-b border-slate-200/70">
             {/* Viewport-fitted clean editorial hero */}
             <div className="max-w-5xl mx-auto px-5 sm:px-8 min-h-[calc(100svh-104px)] flex flex-col justify-between py-8 sm:py-14 lg:py-16">
                 {/* Top spacer for balanced vertical optical centering */}
@@ -43,28 +43,39 @@ const Hero = () => {
                         for everyone on the island.
                     </p>
 
-                    {/* Clean Focal Search Bar */}
+                    {/* Clean Unified Focal Search Bar */}
                     <form
                         onSubmit={handleQuickSearch}
-                        className="mt-7 sm:mt-9 w-full max-w-xl flex flex-col sm:flex-row gap-2.5"
+                        className="mt-7 sm:mt-9 w-full max-w-xl"
                     >
-                        <div className="flex-1 flex items-center gap-2.5 bg-[#FAFAF9] border border-slate-200/90 rounded-xl px-4 h-12 focus-within:bg-white focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-600/10 transition-colors duration-150">
-                            <AppIcon name="search" size={17} color="muted" />
+                        <div className="flex items-center gap-2 bg-white border border-slate-200/90 rounded-2xl p-1.5 pl-3.5 sm:pl-4 shadow-sm focus-within:border-emerald-600 focus-within:ring-4 focus-within:ring-emerald-600/10 transition-all duration-150">
+                            <AppIcon name="search" size={18} color="muted" className="shrink-0" />
                             <input
-                                type="text"
+                                type="search"
+                                enterKeyHint="search"
                                 dir="auto"
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
-                                placeholder="Search items, Dhivehi, or code (KND-101)..."
-                                className="w-full bg-transparent outline-none text-sm text-slate-900 placeholder-slate-400"
+                                placeholder="Search items, Dhivehi, or KND-101..."
+                                className="w-full min-w-0 bg-transparent outline-none text-[16px] sm:text-sm text-slate-900 placeholder-slate-400 py-1.5"
                             />
+                            {query && (
+                                <button
+                                    type="button"
+                                    aria-label="Clear search"
+                                    onClick={() => setQuery("")}
+                                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 shrink-0"
+                                >
+                                    <AppIcon name="close" size={15} color="muted" />
+                                </button>
+                            )}
+                            <button
+                                type="submit"
+                                className="h-10 sm:h-11 px-4 sm:px-6 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white text-sm font-semibold transition-all duration-150 shrink-0"
+                            >
+                                Search
+                            </button>
                         </div>
-                        <button
-                            type="submit"
-                            className="h-12 px-7 rounded-xl bg-slate-950 hover:bg-slate-800 active:scale-[0.98] text-white text-sm font-semibold transition-transform duration-150 shrink-0"
-                        >
-                            Search
-                        </button>
                     </form>
 
                     {/* Clean Action Pair */}

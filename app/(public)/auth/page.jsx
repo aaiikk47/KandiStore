@@ -183,12 +183,16 @@ function AuthContent() {
     };
 
     return (
-        <div className="min-h-[75vh] flex items-center justify-center px-4 py-12 bg-[#FAFAF9]">
+        <div className="min-h-[75vh] flex items-center justify-center px-4 py-12 bg-[#F6F9FF]">
             <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs">
                 <div className="text-center mb-6">
-                    <span className="inline-flex size-11 rounded-xl bg-emerald-700 text-white font-bold text-sm items-center justify-center">
-                        KND
-                    </span>
+                    <img
+                        src="/logo-website-256.png"
+                        alt="KandiStore"
+                        width={48}
+                        height={48}
+                        className="size-12 object-contain mx-auto"
+                    />
                     <h1 className="text-2xl font-bold text-slate-950 mt-3">
                         {mode === "signup"
                             ? "Create your KandiStore account"

@@ -18,7 +18,7 @@ const OurSpecs = () => {
                 {ourSpecsData.map((spec, index) => (
                     <div
                         key={index}
-                        className="p-6 rounded-xl border border-slate-200/90 bg-[#FAFAF9] flex flex-col items-start gap-3"
+                        className="p-6 rounded-xl border border-slate-200/90 bg-[#F6F9FF] flex flex-col items-start gap-3"
                     >
                         <div className="size-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center">
                             <AppIcon name={spec.iconName} size={20} color="emerald" />

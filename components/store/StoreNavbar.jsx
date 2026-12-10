@@ -7,9 +7,13 @@ const StoreNavbar = ({ storeInfo }) => {
     return (
         <div className="flex items-center justify-between px-4 sm:px-8 py-3 border-b border-slate-200 bg-white shrink-0">
             <Link href="/" className="flex items-center gap-2.5">
-                <span className="size-8 rounded-lg bg-emerald-700 text-white font-bold text-xs flex items-center justify-center">
-                    KND
-                </span>
+                <img
+                    src="/logo-website-256.png"
+                    alt="KandiStore"
+                    width={34}
+                    height={34}
+                    className="size-8.5 object-contain shrink-0"
+                />
                 <div className="leading-tight">
                     <p className="text-base font-bold text-slate-950">
                         Kandi<span className="text-emerald-600">Store</span>

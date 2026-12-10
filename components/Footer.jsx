@@ -2,15 +2,26 @@ import Link from "next/link";
 
 const Footer = () => {
     return (
-        <footer className="mx-4 sm:mx-6 bg-white border-t border-slate-200 mt-16">
+        <footer className="bg-[#F6F9FF] border-t border-slate-200/80 mt-16 px-4 sm:px-6">
             <div className="max-w-7xl mx-auto py-10 flex flex-col md:flex-row items-start justify-between gap-8 text-slate-600">
                 <div className="max-w-md">
-                    <Link href="/" className="text-2xl font-bold text-slate-900">
-                        Kandi<span className="text-emerald-600">Store</span>
+                    <Link href="/" className="inline-flex items-center gap-2.5">
+                        <img
+                            src="/logo-website-256.png"
+                            alt="KandiStore"
+                            width={36}
+                            height={36}
+                            className="size-9 object-contain shrink-0"
+                        />
+                        <div>
+                            <span className="text-2xl font-bold text-slate-900 leading-none block">
+                                Kandi<span className="text-emerald-600">Store</span>
+                            </span>
+                            <span className="text-xs font-medium text-emerald-700 mt-0.5 block">
+                                Buy &amp; Sell Kanditheemu
+                            </span>
+                        </div>
                     </Link>
-                    <p className="text-xs font-medium text-emerald-700 mt-0.5">
-                        Buy &amp; Sell Kanditheemu
-                    </p>
                     <p className="mt-3 text-sm leading-relaxed text-slate-500">
                         A 100% free digital marketplace for Kanditheemu, Shaviyani Atoll. Built so
                         residents, home kitchens, shops, and restaurants can list items, flyers, and

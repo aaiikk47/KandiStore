@@ -2,6 +2,17 @@
 
 @theme inline {
     --font-sans: "Outfit", "Noto Sans Thaana", system-ui, -apple-system, sans-serif;
+    --color-emerald-50: #eef5fc;
+    --color-emerald-100: #d9e9f8;
+    --color-emerald-200: #b3d2f0;
+    --color-emerald-300: #7fb2e3;
+    --color-emerald-400: #3d84c7;
+    --color-emerald-500: #0a62b5;
+    --color-emerald-600: #385CAB;
+    --color-emerald-700: #07215A;
+    --color-emerald-800: #385CAB;
+    --color-emerald-900: #07215A;
+    --color-emerald-950: #030a1a;
 }
 
 @layer components {

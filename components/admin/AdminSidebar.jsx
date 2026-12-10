@@ -16,9 +16,13 @@ const AdminSidebar = () => {
     return (
         <aside className="w-full sm:w-60 sm:min-w-60 sm:h-full border-b sm:border-b-0 sm:border-r border-slate-200 bg-white shrink-0">
             <div className="hidden sm:flex flex-col gap-1.5 justify-center items-center pt-7 px-4 text-center mb-4">
-                <span className="size-12 rounded-xl bg-slate-950 text-white font-bold text-sm flex items-center justify-center">
-                    KND
-                </span>
+                <img
+                    src="/logo-website-256.png"
+                    alt="KandiStore"
+                    width={48}
+                    height={48}
+                    className="size-12 object-contain"
+                />
                 <p className="text-sm font-semibold text-slate-900">Master Admin</p>
                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">
                     KandiStore Moderation
