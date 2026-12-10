@@ -1,17 +1,10 @@
 import StoreLayout from "@/components/store/StoreLayout";
 
 export const metadata = {
-    title: "GoCart. - Store Dashboard",
-    description: "GoCart. - Store Dashboard",
+    title: "KandiStore — Seller Dashboard",
+    description: "Manage your Kanditheemu listings, stock status, and Buy Now orders.",
 };
 
-export default function RootAdminLayout({ children }) {
-
-    return (
-        <>
-            <StoreLayout>
-                {children}
-            </StoreLayout>
-        </>
-    );
+export default function SellerRootLayout({ children }) {
+    return <StoreLayout>{children}</StoreLayout>;
 }

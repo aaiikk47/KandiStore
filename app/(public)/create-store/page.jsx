@@ -1,93 +1,433 @@
-'use client'
-import { assets } from "@/assets/assets"
-import { useEffect, useState } from "react"
-import Image from "next/image"
-import toast from "react-hot-toast"
-import Loading from "@/components/Loading"
+"use client";
+
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useDispatch, useSelector } from "react-redux";
+import toast from "react-hot-toast";
+import { assets } from "@/assets/assets";
+import { BUSINESS_TYPES } from "@/lib/kanditheemu";
+import { addStore } from "@/lib/features/marketplace/marketplaceSlice";
+import { createClient } from "@/lib/supabase/client";
+import { mapStoreFromDb } from "@/lib/supabase/mappers";
+import AppIcon from "@/components/AppIcon";
+import CustomSelect from "@/components/CustomSelect";
 
 export default function CreateStore() {
+    const router = useRouter();
+    const dispatch = useDispatch();
+    const authUser = useSelector((state) => state.marketplace.authUser);
+    const authLoaded = useSelector((state) => state.marketplace.authLoaded);
 
-    const [alreadySubmitted, setAlreadySubmitted] = useState(false)
-    const [status, setStatus] = useState("")
-    const [loading, setLoading] = useState(true)
-    const [message, setMessage] = useState("")
-
-    const [storeInfo, setStoreInfo] = useState({
+    const [logoFile, setLogoFile] = useState(null);
+    const [logoPreview, setLogoPreview] = useState(null);
+    const [submitting, setSubmitting] = useState(false);
+    const [form, setForm] = useState({
         name: "",
         username: "",
-        description: "",
-        email: "",
+        businessType: "INDIVIDUAL",
         contact: "",
-        address: "",
-        image: ""
-    })
-
-    const onChangeHandler = (e) => {
-        setStoreInfo({ ...storeInfo, [e.target.name]: e.target.value })
-    }
-
-    const fetchSellerStatus = async () => {
-        // Logic to check if the store is already submitted
-
-
-        setLoading(false)
-    }
-
-    const onSubmitHandler = async (e) => {
-        e.preventDefault()
-        // Logic to submit the store details
-
-
-    }
+        email: "",
+        address: "Kanditheemu, Shaviyani Atoll",
+        description: "",
+        acceptsCash: true,
+        bmlAccountName: "",
+        bmlAccountNumber: "",
+        mibAccountName: "",
+        mibAccountNumber: "",
+        offersDelivery: false,
+        deliveryNote: "",
+    });
 
     useEffect(() => {
-        fetchSellerStatus()
-    }, [])
+        if (authUser?.email && !form.email) {
+            setForm((prev) => ({ ...prev, email: authUser.email }));
+        }
+    }, [authUser, form.email]);
 
-    return !loading ? (
-        <>
-            {!alreadySubmitted ? (
-                <div className="mx-6 min-h-[70vh] my-16">
-                    <form onSubmit={e => toast.promise(onSubmitHandler(e), { loading: "Submitting data..." })} className="max-w-7xl mx-auto flex flex-col items-start gap-3 text-slate-500">
-                        {/* Title */}
-                        <div>
-                            <h1 className="text-3xl ">Add Your <span className="text-slate-800 font-medium">Store</span></h1>
-                            <p className="max-w-lg">To become a seller on GoCart, submit your store details for review. Your store will be activated after admin verification.</p>
+    const onChange = (e) => {
+        const { name, value, type, checked } = e.target;
+        setForm((prev) => ({
+            ...prev,
+            [name]: type === "checkbox" ? checked : value,
+        }));
+    };
+
+    const handleLogo = (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setLogoFile(file);
+            setLogoPreview(URL.createObjectURL(file));
+        }
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (!authUser) {
+            toast.error("Please sign in first to create your seller profile.");
+            router.push("/auth?next=/create-store");
+            return;
+        }
+        if (!form.name.trim() || !form.username.trim() || !form.contact.trim() || !form.email.trim()) {
+            toast.error("Please fill in your name, username, mobile/Viber number, and email.");
+            return;
+        }
+
+        const cleanUsername = form.username
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9_-]/g, "-")
+            .replace(/^-+/, "");
+
+        if (cleanUsername.length < 2) {
+            toast.error("Username must be at least 2 letters or numbers.");
+            return;
+        }
+
+        setSubmitting(true);
+        try {
+            const supabase = createClient();
+            let uploadedLogoUrl = null;
+
+            if (logoFile) {
+                const ext = (logoFile.name.split(".").pop() || "jpg").toLowerCase();
+                const path = `${authUser.id}/logo-${Date.now()}.${ext}`;
+                const { error: uploadErr } = await supabase.storage
+                    .from("listing-images")
+                    .upload(path, logoFile, { upsert: true });
+
+                if (uploadErr) {
+                    toast.error(`Logo upload failed: ${uploadErr.message}`);
+                    setSubmitting(false);
+                    return;
+                }
+                const { data: pub } = supabase.storage.from("listing-images").getPublicUrl(path);
+                uploadedLogoUrl = pub?.publicUrl || null;
+            }
+
+            const { data: created, error } = await supabase
+                .from("stores")
+                .insert({
+                    user_id: authUser.id,
+                    name: form.name.trim(),
+                    username: cleanUsername,
+                    business_type: form.businessType,
+                    contact: form.contact.trim(),
+                    email: form.email.trim(),
+                    address: form.address.trim() || "Kanditheemu, Shaviyani Atoll",
+                    description: form.description.trim() || null,
+                    accepts_cash: form.acceptsCash,
+                    bml_account_name: form.bmlAccountName.trim() || null,
+                    bml_account_number: form.bmlAccountNumber.trim() || null,
+                    mib_account_name: form.mibAccountName.trim() || null,
+                    mib_account_number: form.mibAccountNumber.trim() || null,
+                    offers_delivery: form.offersDelivery,
+                    delivery_note: form.deliveryNote.trim() || null,
+                    logo: uploadedLogoUrl,
+                    is_active: true,
+                    is_banned: false,
+                })
+                .select()
+                .single();
+
+            if (error) {
+                toast.error(error.message);
+                setSubmitting(false);
+                return;
+            }
+
+            dispatch(addStore(mapStoreFromDb(created)));
+            toast.success("Seller profile created! You can post items immediately.");
+            router.push("/store");
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    if (authLoaded && !authUser) {
+        return (
+            <div className="min-h-[65vh] flex items-center justify-center px-4">
+                <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-8 text-center">
+                    <h1 className="text-xl font-bold text-slate-950">Sign In to Become a Seller</h1>
+                    <p className="text-sm text-slate-600 mt-2">
+                        Sign in with Google or email first, then set up your free KandiStore seller
+                        profile in under a minute.
+                    </p>
+                    <Link
+                        href="/auth?next=/create-store"
+                        className="mt-6 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold"
+                    >
+                        <span>Sign In / Create Free Account</span>
+                        <AppIcon name="arrow-right" size={15} color="white" />
+                    </Link>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="mx-4 sm:mx-6 my-10 mb-24">
+            <form onSubmit={handleSubmit} className="max-w-3xl mx-auto space-y-6">
+                <div>
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+                        <AppIcon name="check" size={14} color="emerald" />
+                        <span>100% Free · Instant Publish (No Approval Wait)</span>
+                    </span>
+                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 mt-3">
+                        Set Up Your Seller Profile
+                    </h1>
+                    <p className="text-sm text-slate-500 mt-1">
+                        For Kanditheemu residents, home kitchens, local shops, restaurants, and
+                        service providers. Fill this once and post anytime.
+                    </p>
+                </div>
+
+                {/* Basic Identity */}
+                <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
+                    <h2 className="font-semibold text-slate-900 flex items-center gap-2">
+                        <AppIcon name="user" size={18} color="emerald" />
+                        <span>1. Seller &amp; Business Details</span>
+                    </h2>
+
+                    <label className="inline-flex items-center gap-4 cursor-pointer">
+                        <Image
+                            src={logoPreview || assets.upload_area}
+                            alt="Profile logo"
+                            width={80}
+                            height={80}
+                            className="size-16 rounded-xl object-cover border border-slate-200"
+                        />
+                        <div className="text-xs text-slate-600">
+                            <p className="font-semibold text-slate-800">Profile Photo / Shop Logo (Optional)</p>
+                            <p>Tap to upload from your phone</p>
                         </div>
+                        <input type="file" accept="image/*" onChange={handleLogo} hidden />
+                    </label>
 
-                        <label className="mt-10 cursor-pointer">
-                            Store Logo
-                            <Image src={storeInfo.image ? URL.createObjectURL(storeInfo.image) : assets.upload_area} className="rounded-lg mt-2 h-16 w-auto" alt="" width={150} height={100} />
-                            <input type="file" accept="image/*" onChange={(e) => setStoreInfo({ ...storeInfo, image: e.target.files[0] })} hidden />
+                    <div className="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                Full Name / Shop or Restaurant Name *
+                            </label>
+                            <input
+                                name="name"
+                                dir="auto"
+                                required
+                                value={form.name}
+                                onChange={onChange}
+                                placeholder="e.g. Aishath's Kitchen / Coral Cafe"
+                                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                Public @username (your shop link) *
+                            </label>
+                            <input
+                                name="username"
+                                required
+                                value={form.username}
+                                onChange={onChange}
+                                placeholder="e.g. aishath-kitchen"
+                                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            Seller / Business Type (Optional)
                         </label>
+                        <CustomSelect
+                            name="businessType"
+                            size="lg"
+                            ariaLabel="Seller or Business Type"
+                            value={form.businessType}
+                            onChange={onChange}
+                            options={BUSINESS_TYPES}
+                            className="w-full"
+                        />
+                    </div>
 
-                        <p>Username</p>
-                        <input name="username" onChange={onChangeHandler} value={storeInfo.username} type="text" placeholder="Enter your store username" className="border border-slate-300 outline-slate-400 w-full max-w-lg p-2 rounded" />
+                    <div className="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                Mobile / Viber Number *
+                            </label>
+                            <input
+                                name="contact"
+                                type="tel"
+                                required
+                                value={form.contact}
+                                onChange={onChange}
+                                placeholder="e.g. +960 7781234"
+                                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                Email Address *
+                            </label>
+                            <input
+                                name="email"
+                                type="email"
+                                required
+                                value={form.email}
+                                onChange={onChange}
+                                placeholder="you@example.com"
+                                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
+                            />
+                        </div>
+                    </div>
 
-                        <p>Name</p>
-                        <input name="name" onChange={onChangeHandler} value={storeInfo.name} type="text" placeholder="Enter your store name" className="border border-slate-300 outline-slate-400 w-full max-w-lg p-2 rounded" />
+                    <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            House Name / Location in Kanditheemu
+                        </label>
+                        <input
+                            name="address"
+                            dir="auto"
+                            value={form.address}
+                            onChange={onChange}
+                            placeholder="e.g. Harbor Front, Kanditheemu"
+                            className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
+                        />
+                    </div>
 
-                        <p>Description</p>
-                        <textarea name="description" onChange={onChangeHandler} value={storeInfo.description} rows={5} placeholder="Enter your store description" className="border border-slate-300 outline-slate-400 w-full max-w-lg p-2 rounded resize-none" />
-
-                        <p>Email</p>
-                        <input name="email" onChange={onChangeHandler} value={storeInfo.email} type="email" placeholder="Enter your store email" className="border border-slate-300 outline-slate-400 w-full max-w-lg p-2 rounded" />
-
-                        <p>Contact Number</p>
-                        <input name="contact" onChange={onChangeHandler} value={storeInfo.contact} type="text" placeholder="Enter your store contact number" className="border border-slate-300 outline-slate-400 w-full max-w-lg p-2 rounded" />
-
-                        <p>Address</p>
-                        <textarea name="address" onChange={onChangeHandler} value={storeInfo.address} rows={5} placeholder="Enter your store address" className="border border-slate-300 outline-slate-400 w-full max-w-lg p-2 rounded resize-none" />
-
-                        <button className="bg-slate-800 text-white px-12 py-2 rounded mt-10 mb-40 active:scale-95 hover:bg-slate-900 transition ">Submit</button>
-                    </form>
+                    <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            Short Bio / Opening Hours (Optional — English or Dhivehi)
+                        </label>
+                        <textarea
+                            name="description"
+                            dir="auto"
+                            rows={3}
+                            value={form.description}
+                            onChange={onChange}
+                            placeholder="Tell buyers what you sell or your opening hours..."
+                            className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
+                        />
+                    </div>
                 </div>
-            ) : (
-                <div className="min-h-[80vh] flex flex-col items-center justify-center">
-                    <p className="sm:text-2xl lg:text-3xl mx-5 font-semibold text-slate-500 text-center max-w-2xl">{message}</p>
-                    {status === "approved" && <p className="mt-5 text-slate-400">redirecting to dashboard in <span className="font-semibold">5 seconds</span></p>}
+
+                {/* Banking & Payment Details */}
+                <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
+                    <h2 className="font-semibold text-slate-900 flex items-center gap-2">
+                        <AppIcon name="bank" size={18} color="emerald" />
+                        <span>2. Payment &amp; Banking Details (BML, MIB &amp; Cash)</span>
+                    </h2>
+
+                    <label className="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
+                        <input
+                            type="checkbox"
+                            name="acceptsCash"
+                            checked={form.acceptsCash}
+                            onChange={onChange}
+                            className="accent-emerald-700 size-4"
+                        />
+                        <AppIcon name="cash" size={17} color="emerald" />
+                        <span>Accept Cash Payment</span>
+                    </label>
+
+                    <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                BML Account Name (Optional)
+                            </label>
+                            <input
+                                name="bmlAccountName"
+                                value={form.bmlAccountName}
+                                onChange={onChange}
+                                placeholder="Account holder name"
+                                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                BML Account Number (Optional)
+                            </label>
+                            <input
+                                name="bmlAccountNumber"
+                                value={form.bmlAccountNumber}
+                                onChange={onChange}
+                                placeholder="7730XXXXXXXXX"
+                                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                MIB Account Name (Optional)
+                            </label>
+                            <input
+                                name="mibAccountName"
+                                value={form.mibAccountName}
+                                onChange={onChange}
+                                placeholder="Account holder name"
+                                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                MIB Account Number (Optional)
+                            </label>
+                            <input
+                                name="mibAccountNumber"
+                                value={form.mibAccountNumber}
+                                onChange={onChange}
+                                placeholder="9010XXXXXXXXXXXXX"
+                                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
+                            />
+                        </div>
+                    </div>
                 </div>
-            )}
-        </>
-    ) : (<Loading />)
+
+                {/* Delivery Option */}
+                <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
+                    <h2 className="font-semibold text-slate-900 flex items-center gap-2">
+                        <AppIcon name="delivery" size={18} color="emerald" />
+                        <span>3. Island Delivery (Optional)</span>
+                    </h2>
+
+                    <label className="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
+                        <input
+                            type="checkbox"
+                            name="offersDelivery"
+                            checked={form.offersDelivery}
+                            onChange={onChange}
+                            className="accent-emerald-700 size-4"
+                        />
+                        <span>I offer delivery within Kanditheemu</span>
+                    </label>
+
+                    {form.offersDelivery && (
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                Delivery Note (Fee / Hours)
+                            </label>
+                            <input
+                                name="deliveryNote"
+                                dir="auto"
+                                value={form.deliveryNote}
+                                onChange={onChange}
+                                placeholder="e.g. Free delivery after 4 PM or MVR 10 fee"
+                                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
+                            />
+                        </div>
+                    )}
+                </div>
+
+                <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full sm:w-auto px-8 py-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white font-semibold text-sm transition-transform duration-150 disabled:opacity-60"
+                >
+                    {submitting ? "Creating profile..." : "Create Free Profile & Start Listing"}
+                </button>
+            </form>
+        </div>
+    );
 }

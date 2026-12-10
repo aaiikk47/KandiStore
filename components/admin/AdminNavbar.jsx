@@ -1,22 +1,52 @@
-'use client'
-import Link from "next/link"
+"use client";
 
-const AdminNavbar = () => {
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
 
+const AdminNavbar = ({ adminEmail }) => {
+    const handleSignOut = async () => {
+        const supabase = createClient();
+        await supabase.auth.signOut();
+        window.location.href = "/auth?next=/admin/stores";
+    };
 
     return (
-        <div className="flex items-center justify-between px-12 py-3 border-b border-slate-200 transition-all">
-            <Link href="/" className="relative text-4xl font-semibold text-slate-700">
-                <span className="text-green-600">go</span>cart<span className="text-green-600 text-5xl leading-0">.</span>
-                <p className="absolute text-xs font-semibold -top-1 -right-13 px-3 p-0.5 rounded-full flex items-center gap-2 text-white bg-green-500">
-                    Admin
-                </p>
+        <div className="flex items-center justify-between px-4 sm:px-8 py-3 border-b border-slate-200 bg-white shrink-0">
+            <Link href="/" className="flex items-center gap-2">
+                <span className="size-8 rounded-lg bg-slate-900 text-white font-bold text-xs flex items-center justify-center">
+                    KND
+                </span>
+                <div className="leading-tight">
+                    <p className="text-base font-bold text-slate-900">
+                        Kandi<span className="text-emerald-600">Store</span>
+                    </p>
+                    <p className="text-[11px] text-rose-600 font-semibold -mt-0.5">
+                        Master Admin
+                    </p>
+                </div>
             </Link>
             <div className="flex items-center gap-3">
-                <p>Hi, Admin</p>
+                {adminEmail && (
+                    <span className="hidden md:inline text-xs text-slate-500">{adminEmail}</span>
+                )}
+                <Link
+                    href="/"
+                    className="text-xs sm:text-sm font-medium text-slate-600 hover:text-emerald-700"
+                >
+                    Marketplace
+                </Link>
+                {adminEmail && (
+                    <button
+                        type="button"
+                        onClick={handleSignOut}
+                        className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700"
+                    >
+                        Sign Out
+                    </button>
+                )}
             </div>
         </div>
-    )
-}
+    );
+};
 
-export default AdminNavbar
+export default AdminNavbar;

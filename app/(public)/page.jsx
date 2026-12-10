@@ -1,18 +1,17 @@
-'use client'
-import BestSelling from "@/components/BestSelling";
+"use client";
+
 import Hero from "@/components/Hero";
-import Newsletter from "@/components/Newsletter";
-import OurSpecs from "@/components/OurSpec";
+import AnnouncementsStrip from "@/components/AnnouncementsStrip";
 import LatestProducts from "@/components/LatestProducts";
+import OurSpecs from "@/components/OurSpec";
 
 export default function Home() {
     return (
         <div>
             <Hero />
+            <AnnouncementsStrip />
             <LatestProducts />
-            <BestSelling />
             <OurSpecs />
-            <Newsletter />
         </div>
     );
 }

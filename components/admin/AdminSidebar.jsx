@@ -1,42 +1,56 @@
-'use client'
+"use client";
 
-import { usePathname } from "next/navigation"
-import { HomeIcon, ShieldCheckIcon, StoreIcon, TicketPercentIcon } from "lucide-react"
-import Image from "next/image"
-import Link from "next/link"
-import { assets } from "@/assets/assets"
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import AppIcon from "@/components/AppIcon";
 
 const AdminSidebar = () => {
-
-    const pathname = usePathname()
+    const pathname = usePathname();
 
     const sidebarLinks = [
-        { name: 'Dashboard', href: '/admin', icon: HomeIcon },
-        { name: 'Stores', href: '/admin/stores', icon: StoreIcon },
-        { name: 'Approve Store', href: '/admin/approve', icon: ShieldCheckIcon },
-        { name: 'Coupons', href: '/admin/coupons', icon: TicketPercentIcon  },
-    ]
+        { name: "All Sellers", href: "/admin/stores", icon: "shop" },
+        { name: "Master Admins", href: "/admin/admins", icon: "shield" },
+        { name: "Overview", href: "/admin", icon: "dashboard" },
+    ];
 
     return (
-        <div className="inline-flex h-full flex-col gap-5 border-r border-slate-200 sm:min-w-60">
-            <div className="flex flex-col gap-3 justify-center items-center pt-8 max-sm:hidden">
-                <Image className="w-14 h-14 rounded-full" src={assets.gs_logo} alt="" width={80} height={80} />
-                <p className="text-slate-700">Hi, GreatStack</p>
+        <aside className="w-full sm:w-60 sm:min-w-60 sm:h-full border-b sm:border-b-0 sm:border-r border-slate-200 bg-white shrink-0">
+            <div className="hidden sm:flex flex-col gap-1.5 justify-center items-center pt-7 px-4 text-center mb-4">
+                <span className="size-12 rounded-xl bg-slate-950 text-white font-bold text-sm flex items-center justify-center">
+                    KND
+                </span>
+                <p className="text-sm font-semibold text-slate-900">Master Admin</p>
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">
+                    KandiStore Moderation
+                </span>
             </div>
 
-            <div className="max-sm:mt-6">
-                {
-                    sidebarLinks.map((link, index) => (
-                        <Link key={index} href={link.href} className={`relative flex items-center gap-3 text-slate-500 hover:bg-slate-50 p-2.5 transition ${pathname === link.href && 'bg-slate-100 sm:text-slate-600'}`}>
-                            <link.icon size={18} className="sm:ml-5" />
-                            <p className="max-sm:hidden">{link.name}</p>
-                            {pathname === link.href && <span className="absolute bg-green-500 right-0 top-1.5 bottom-1.5 w-1 sm:w-1.5 rounded-l"></span>}
+            <nav className="flex sm:flex-col items-center sm:items-stretch gap-1 overflow-x-auto no-scrollbar px-3 py-2 sm:px-2 sm:py-0">
+                {sidebarLinks.map((link) => {
+                    const active = pathname === link.href;
+                    return (
+                        <Link
+                            key={link.href}
+                            href={link.href}
+                            className={`flex items-center gap-2 sm:gap-3 px-3 py-2 sm:p-2.5 rounded-lg text-xs sm:text-sm font-medium shrink-0 transition-colors duration-150 ${
+                                active
+                                    ? "bg-slate-950 text-white"
+                                    : "text-slate-600 hover:bg-slate-50"
+                            }`}
+                        >
+                            <AppIcon
+                                name={link.icon}
+                                size={16}
+                                color={active ? "white" : "slate"}
+                                className="sm:ml-1"
+                            />
+                            <span>{link.name}</span>
                         </Link>
-                    ))
-                }
-            </div>
-        </div>
-    )
-}
+                    );
+                })}
+            </nav>
+        </aside>
+    );
+};
 
-export default AdminSidebar
+export default AdminSidebar;

@@ -1,22 +1,45 @@
-'use client'
-import Link from "next/link"
+"use client";
 
-const StoreNavbar = () => {
+import Link from "next/link";
+import AppIcon from "@/components/AppIcon";
 
-
+const StoreNavbar = ({ storeInfo }) => {
     return (
-        <div className="flex items-center justify-between px-12 py-3 border-b border-slate-200 transition-all">
-            <Link href="/" className="relative text-4xl font-semibold text-slate-700">
-                <span className="text-green-600">go</span>cart<span className="text-green-600 text-5xl leading-0">.</span>
-                <p className="absolute text-xs font-semibold -top-1 -right-11 px-3 p-0.5 rounded-full flex items-center gap-2 text-white bg-green-500">
-                    Store
-                </p>
+        <div className="flex items-center justify-between px-4 sm:px-8 py-3 border-b border-slate-200 bg-white shrink-0">
+            <Link href="/" className="flex items-center gap-2.5">
+                <span className="size-8 rounded-lg bg-emerald-700 text-white font-bold text-xs flex items-center justify-center">
+                    KND
+                </span>
+                <div className="leading-tight">
+                    <p className="text-base font-bold text-slate-950">
+                        Kandi<span className="text-emerald-600">Store</span>
+                    </p>
+                    <p className="text-[11px] text-emerald-700 font-medium -mt-0.5">
+                        Seller Dashboard
+                    </p>
+                </div>
             </Link>
-            <div className="flex items-center gap-3">
-                <p>Hi, Seller</p>
+
+            <div className="flex items-center gap-2 sm:gap-3">
+                {storeInfo?.username && (
+                    <Link
+                        href={`/shop/${storeInfo.username}`}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-emerald-700 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100"
+                    >
+                        <span className="hidden xs:inline sm:inline">Profile</span>
+                        <AppIcon name="external-link" size={13} color="slate" />
+                    </Link>
+                )}
+                <Link
+                    href="/store/add-product"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white px-3 sm:px-3.5 py-2 rounded-lg transition-transform duration-150"
+                >
+                    <AppIcon name="plus" size={15} color="white" />
+                    <span>Post</span>
+                </Link>
             </div>
         </div>
-    )
-}
+    );
+};
 
-export default StoreNavbar
+export default StoreNavbar;

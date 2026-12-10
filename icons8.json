@@ -1,0 +1,43 @@
+{
+  "version": 2,
+  "icons": {
+    "pack": "m_outlined",
+    "sizes": [16, 20, 24],
+    "color": "currentColor",
+    "items": {
+      "search": { "id": "82712", "commonName": "search" },
+      "megaphone": { "id": "86968", "commonName": "megaphone" },
+      "plus": { "id": "85479", "commonName": "plus" },
+      "dashboard": { "id": "108968", "commonName": "channel-mosaic" },
+      "shield": { "id": "85778", "commonName": "security-checked" },
+      "shield-warning": { "id": "101904", "commonName": "warning-shield" },
+      "phone": { "id": "85059", "commonName": "phone" },
+      "smartphone": { "id": "87202", "commonName": "smartphone" },
+      "chat": { "id": "82546", "commonName": "speech-bubble" },
+      "shopping-bag": { "id": "85073", "commonName": "shopping-bag" },
+      "delivery": { "id": "85017", "commonName": "delivery" },
+      "shop": { "id": "85078", "commonName": "shop" },
+      "bank": { "id": "103043", "commonName": "bank" },
+      "cash": { "id": "85454", "commonName": "cash" },
+      "copy": { "id": "86206", "commonName": "copy" },
+      "share": { "id": "82713", "commonName": "share" },
+      "tag": { "id": "85062", "commonName": "price-tag" },
+      "image": { "id": "112856", "commonName": "image" },
+      "bell": { "id": "82754", "commonName": "appointment-reminders" },
+      "trash": { "id": "85081", "commonName": "trash" },
+      "check": { "id": "82759", "commonName": "ok" },
+      "close": { "id": "82771", "commonName": "delete-sign" },
+      "location": { "id": "85049", "commonName": "marker" },
+      "mail": { "id": "86840", "commonName": "mail" },
+      "zoom-in": { "id": "88080", "commonName": "zoom-in" },
+      "ban": { "id": "82553", "commonName": "cancel-2" },
+      "out-of-stock": { "id": "100251", "commonName": "out-of-stock" },
+      "home": { "id": "83246", "commonName": "home-page" },
+      "list": { "id": "82758", "commonName": "list" },
+      "box": { "id": "82465", "commonName": "box" },
+      "user": { "id": "82751", "commonName": "user" },
+      "arrow-right": { "id": "85463", "commonName": "right" },
+      "external-link": { "id": "82787", "commonName": "external-link" }
+    }
+  }
+}

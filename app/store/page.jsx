@@ -1,93 +1,264 @@
-'use client'
-import { dummyStoreDashboardData } from "@/assets/assets"
-import Loading from "@/components/Loading"
-import { CircleDollarSignIcon, ShoppingBasketIcon, StarIcon, TagsIcon } from "lucide-react"
-import Image from "next/image"
-import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useSelector } from "react-redux";
+import toast from "react-hot-toast";
+import AppIcon from "@/components/AppIcon";
+import { buildViberDeepLink, formatPriceMVR } from "@/lib/kanditheemu";
+
+function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+}
 
 export default function Dashboard() {
+    const stores = useSelector((state) => state.marketplace.stores);
+    const currentSellerStoreId = useSelector((state) => state.marketplace.currentSellerStoreId);
+    const authUser = useSelector((state) => state.marketplace.authUser);
+    const products = useSelector((state) => state.product.list);
+    const buyNowRequests = useSelector((state) => state.marketplace.buyNowRequests);
 
-    const currency = process.env.NEXT_PUBLIC_CURRENCY_SYMBOL || '$'
+    const store = stores.find(
+        (s) => s.id === currentSellerStoreId || (authUser && s.userId === authUser.id)
+    );
+    const myProducts = products.filter((p) => p.storeId === store?.id);
+    const activeListings = myProducts.filter((p) => p.inStock).length;
+    const soldOutListings = myProducts.filter((p) => !p.inStock).length;
+    const myRequests = buyNowRequests.filter((r) => r.storeId === store?.id);
+    const newRequestsCount = myRequests.filter((r) => r.status === "NEW").length;
 
-    const router = useRouter()
-
-    const [loading, setLoading] = useState(true)
-    const [dashboardData, setDashboardData] = useState({
-        totalProducts: 0,
-        totalEarnings: 0,
-        totalOrders: 0,
-        ratings: [],
-    })
-
-    const dashboardCardsData = [
-        { title: 'Total Products', value: dashboardData.totalProducts, icon: ShoppingBasketIcon },
-        { title: 'Total Earnings', value: currency + dashboardData.totalEarnings, icon: CircleDollarSignIcon },
-        { title: 'Total Orders', value: dashboardData.totalOrders, icon: TagsIcon },
-        { title: 'Total Ratings', value: dashboardData.ratings.length, icon: StarIcon },
-    ]
-
-    const fetchDashboardData = async () => {
-        setDashboardData(dummyStoreDashboardData)
-        setLoading(false)
-    }
+    const [notifStatus, setNotifStatus] = useState("default");
+    const [subscribing, setSubscribing] = useState(false);
 
     useEffect(() => {
-        fetchDashboardData()
-    }, [])
+        if (typeof window !== "undefined" && "Notification" in window) {
+            setNotifStatus(Notification.permission);
+        }
+    }, []);
 
-    if (loading) return <Loading />
+    const enablePushNotifications = async () => {
+        if (
+            typeof window === "undefined" ||
+            !("Notification" in window) ||
+            !("serviceWorker" in navigator)
+        ) {
+            toast.error("Add KandiStore to your Home Screen to enable mobile push alerts.");
+            return;
+        }
+        const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+        if (!vapidKey || !store?.id) {
+            toast.error("Push configuration is not ready yet.");
+            return;
+        }
+
+        setSubscribing(true);
+        try {
+            const permission = await Notification.requestPermission();
+            setNotifStatus(permission);
+            if (permission !== "granted") {
+                toast.error("Notification permission was not granted.");
+                return;
+            }
+
+            const registration = await navigator.serviceWorker.ready;
+            let subscription = await registration.pushManager.getSubscription();
+            if (!subscription) {
+                subscription = await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(vapidKey),
+                });
+            }
+
+            const res = await fetch("/api/push/subscribe", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    storeId: store.id,
+                    subscription: subscription.toJSON(),
+                }),
+            });
+
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                toast.error(err.error || "Could not save push subscription.");
+                return;
+            }
+
+            toast.success("Mobile push notifications enabled! You'll get alerts on Buy Now orders.");
+        } catch {
+            toast.error("Could not enable push notifications on this browser.");
+        } finally {
+            setSubscribing(false);
+        }
+    };
+
+    const cards = [
+        { title: "Active Listings", value: activeListings, icon: "box", color: "emerald" },
+        { title: "Sold Out / Closed", value: soldOutListings, icon: "out-of-stock", color: "rose" },
+        { title: "New Buy Now Orders", value: newRequestsCount, icon: "shopping-bag", color: "amber" },
+        { title: "Total Requests", value: myRequests.length, icon: "check", color: "blue" },
+    ];
 
     return (
-        <div className=" text-slate-500 mb-28">
-            <h1 className="text-2xl">Seller <span className="text-slate-800 font-medium">Dashboard</span></h1>
-
-            <div className="flex flex-wrap gap-5 my-10 mt-4">
-                {
-                    dashboardCardsData.map((card, index) => (
-                        <div key={index} className="flex items-center gap-11 border border-slate-200 p-3 px-6 rounded-lg">
-                            <div className="flex flex-col gap-3 text-xs">
-                                <p>{card.title}</p>
-                                <b className="text-2xl font-medium text-slate-700">{card.value}</b>
-                            </div>
-                            <card.icon size={50} className=" w-11 h-11 p-2.5 text-slate-400 bg-slate-100 rounded-full" />
-                        </div>
-                    ))
-                }
+        <div className="max-w-5xl space-y-6 pb-16">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h1 dir="auto" className="text-2xl font-bold tracking-tight text-slate-950">
+                        Welcome, {store?.name}
+                    </h1>
+                    <p className="text-sm text-slate-500 mt-0.5">
+                        Manage your listings, mark items sold out, and reply to Buy Now orders.
+                    </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                        type="button"
+                        disabled={subscribing}
+                        onClick={enablePushNotifications}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-900 text-sm font-semibold transition-transform duration-150 disabled:opacity-60"
+                    >
+                        <AppIcon name="bell" size={16} color={notifStatus === "granted" ? "emerald" : "ink"} />
+                        <span>
+                            {subscribing
+                                ? "Enabling..."
+                                : notifStatus === "granted"
+                                ? "Notifications Enabled"
+                                : "Enable Notifications"}
+                        </span>
+                    </button>
+                    <Link
+                        href="/store/add-product"
+                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white text-sm font-semibold transition-transform duration-150"
+                    >
+                        <AppIcon name="plus" size={16} color="white" />
+                        <span>Post Item or Announcement</span>
+                    </Link>
+                </div>
             </div>
 
-            <h2>Total Reviews</h2>
+            {/* PWA Push Notification Setup Banner */}
+            <div className="bg-slate-950 text-white rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                    <div className="p-2 rounded-lg bg-white/10 shrink-0">
+                        <AppIcon name="bell" size={20} color="white" />
+                    </div>
+                    <div>
+                        <p className="font-semibold text-sm">
+                            {notifStatus === "granted"
+                                ? "Mobile Push Notifications Active"
+                                : "Enable Instant Mobile Order Alerts"}
+                        </p>
+                        <p className="text-xs text-slate-300 mt-0.5">
+                            Add KandiStore to your phone&apos;s Home Screen and enable notifications
+                            so you never miss a Buy Now request.
+                        </p>
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    disabled={subscribing}
+                    onClick={enablePushNotifications}
+                    className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-semibold shrink-0 transition-transform duration-150 disabled:opacity-60"
+                >
+                    {subscribing
+                        ? "Activating..."
+                        : notifStatus === "granted"
+                        ? "Sync This Device"
+                        : "Enable Notifications"}
+                </button>
+            </div>
 
-            <div className="mt-5">
-                {
-                    dashboardData.ratings.map((review, index) => (
-                        <div key={index} className="flex max-sm:flex-col gap-5 sm:items-center justify-between py-6 border-b border-slate-200 text-sm text-slate-600 max-w-4xl">
-                            <div>
-                                <div className="flex gap-3">
-                                    <Image src={review.user.image} alt="" className="w-10 aspect-square rounded-full" width={100} height={100} />
-                                    <div>
-                                        <p className="font-medium">{review.user.name}</p>
-                                        <p className="font-light text-slate-500">{new Date(review.createdAt).toDateString()}</p>
-                                    </div>
-                                </div>
-                                <p className="mt-3 text-slate-500 max-w-xs leading-6">{review.review}</p>
-                            </div>
-                            <div className="flex flex-col justify-between gap-6 sm:items-end">
-                                <div className="flex flex-col sm:items-end">
-                                    <p className="text-slate-400">{review.product?.category}</p>
-                                    <p className="font-medium">{review.product?.name}</p>
-                                    <div className='flex items-center'>
-                                        {Array(5).fill('').map((_, index) => (
-                                            <StarIcon key={index} size={17} className='text-transparent mt-0.5' fill={review.rating >= index + 1 ? "#00C950" : "#D1D5DB"} />
-                                        ))}
-                                    </div>
-                                </div>
-                                <button onClick={() => router.push(`/product/${review.product.id}`)} className="bg-slate-100 px-5 py-2 hover:bg-slate-200 rounded transition-all">View Product</button>
-                            </div>
+            {/* Summary Cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {cards.map((card) => (
+                    <div
+                        key={card.title}
+                        className="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between"
+                    >
+                        <div>
+                            <p className="text-xs text-slate-500">{card.title}</p>
+                            <p className="text-2xl font-bold text-slate-950 mt-1">{card.value}</p>
                         </div>
-                    ))
-                }
+                        <div className="size-10 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-center">
+                            <AppIcon name={card.icon} size={20} color={card.color} />
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* Recent Buy Now Requests */}
+            <div className="bg-white border border-slate-200 rounded-xl p-5">
+                <div className="flex items-center justify-between mb-4">
+                    <h2 className="font-semibold text-slate-950">Recent Buy Now Orders</h2>
+                    <Link
+                        href="/store/orders"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
+                    >
+                        <span>View all</span>
+                        <AppIcon name="arrow-right" size={13} color="emerald" />
+                    </Link>
+                </div>
+
+                {myRequests.length === 0 ? (
+                    <p className="text-sm text-slate-500 py-6 text-center">
+                        No Buy Now requests yet. Share your listings on Viber with their Item Code!
+                    </p>
+                ) : (
+                    <div className="space-y-3">
+                        {myRequests.slice(0, 4).map((req) => (
+                            <div
+                                key={req.id}
+                                className="p-3.5 rounded-xl bg-[#FAFAF9] border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                            >
+                                <div>
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-950 text-white">
+                                            {req.itemCode}
+                                        </span>
+                                        <span className="text-sm font-semibold text-slate-900">
+                                            {req.buyerName}
+                                        </span>
+                                        <span className="text-xs text-slate-500">{req.buyerMobile}</span>
+                                        {req.wantsDelivery && (
+                                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                                Wants Delivery
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p dir="auto" className="text-xs text-slate-600 mt-1">
+                                        {req.productName} — {formatPriceMVR(req.price)}
+                                    </p>
+                                </div>
+                                <div className="flex items-center gap-2 shrink-0">
+                                    <a
+                                        href={`tel:${req.buyerMobile}`}
+                                        className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-800 hover:bg-slate-50 flex items-center gap-1.5"
+                                    >
+                                        <AppIcon name="phone" size={13} color="ink" />
+                                        <span>Call</span>
+                                    </a>
+                                    <a
+                                        href={buildViberDeepLink(req.buyerMobile)}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="px-3 py-1.5 rounded-lg bg-purple-700 text-white text-xs font-semibold hover:bg-purple-800 flex items-center gap-1.5"
+                                    >
+                                        <AppIcon name="chat" size={13} color="white" />
+                                        <span>Viber</span>
+                                    </a>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
         </div>
-    )
+    );
 }

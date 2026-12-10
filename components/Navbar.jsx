@@ -1,69 +1,172 @@
-'use client'
-import { Search, ShoppingCart } from "lucide-react";
+"use client";
+
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useSelector } from "react-redux";
+import AppIcon from "./AppIcon";
 
 const Navbar = () => {
-
     const router = useRouter();
-
-    const [search, setSearch] = useState('')
-    const cartCount = useSelector(state => state.cart.total)
+    const pathname = usePathname();
+    const isHome = pathname === "/";
+    const authUser = useSelector((state) => state.marketplace.authUser);
+    const [search, setSearch] = useState("");
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const handleSearch = (e) => {
-        e.preventDefault()
-        router.push(`/shop?search=${search}`)
-    }
+        e.preventDefault();
+        setMobileMenuOpen(false);
+        if (!search.trim()) {
+            router.push("/shop");
+            return;
+        }
+        router.push(`/shop?search=${encodeURIComponent(search.trim())}`);
+    };
 
     return (
-        <nav className="relative bg-white">
-            <div className="mx-6">
-                <div className="flex items-center justify-between max-w-7xl mx-auto py-4  transition-all">
-
-                    <Link href="/" className="relative text-4xl font-semibold text-slate-700">
-                        <span className="text-green-600">go</span>cart<span className="text-green-600 text-5xl leading-0">.</span>
-                        <p className="absolute text-xs font-semibold -top-1 -right-8 px-3 p-0.5 rounded-full flex items-center gap-2 text-white bg-green-500">
-                            plus
-                        </p>
+        <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/90">
+            <div className="mx-4 sm:mx-6">
+                <div className="flex items-center justify-between gap-3 max-w-7xl mx-auto py-3">
+                    <Link href="/" className="flex items-center gap-2.5 shrink-0">
+                        <span className="size-9 rounded-lg bg-emerald-700 text-white font-bold text-xs tracking-wider flex items-center justify-center">
+                            KND
+                        </span>
+                        <div className="leading-tight">
+                            <p className="text-[17px] font-semibold tracking-tight text-slate-950">
+                                Kandi<span className="text-emerald-600">Store</span>
+                            </p>
+                            <p className="text-[11px] text-slate-500 -mt-0.5">Buy &amp; Sell Kanditheemu</p>
+                        </div>
                     </Link>
 
-                    {/* Desktop Menu */}
-                    <div className="hidden sm:flex items-center gap-4 lg:gap-8 text-slate-600">
-                        <Link href="/">Home</Link>
-                        <Link href="/shop">Shop</Link>
-                        <Link href="/">About</Link>
-                        <Link href="/">Contact</Link>
-
-                        <form onSubmit={handleSearch} className="hidden xl:flex items-center w-xs text-sm gap-2 bg-slate-100 px-4 py-3 rounded-full">
-                            <Search size={18} className="text-slate-600" />
-                            <input className="w-full bg-transparent outline-none placeholder-slate-600" type="text" placeholder="Search products" value={search} onChange={(e) => setSearch(e.target.value)} required />
+                    {/* Desktop Search (hidden on Home where Hero has the focal search bar) */}
+                    {!isHome && (
+                        <form
+                            onSubmit={handleSearch}
+                            className="hidden lg:flex items-center flex-1 max-w-md text-sm gap-2.5 bg-slate-100/90 border border-slate-200/80 px-3.5 py-2 rounded-lg focus-within:bg-white focus-within:border-emerald-600 transition-colors duration-150"
+                        >
+                            <AppIcon name="search" size={16} color="muted" />
+                            <input
+                                dir="auto"
+                                className="w-full bg-transparent outline-none placeholder-slate-500 text-slate-900 text-sm"
+                                type="text"
+                                placeholder="Search items, Dhivehi, or code (KND-101)..."
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                            />
                         </form>
+                    )}
 
-                        <Link href="/cart" className="relative flex items-center gap-2 text-slate-600">
-                            <ShoppingCart size={18} />
-                            Cart
-                            <button className="absolute -top-1 left-3 text-[8px] text-white bg-slate-600 size-3.5 rounded-full">{cartCount}</button>
+                    {/* Navigation Links */}
+                    <div className="flex items-center gap-1.5 sm:gap-3 text-sm font-medium text-slate-600">
+                        <Link
+                            href="/shop"
+                            className="hidden md:inline-block px-2.5 py-1.5 rounded-lg hover:text-slate-950 hover:bg-slate-100 transition-colors duration-150"
+                        >
+                            Browse
+                        </Link>
+                        <Link
+                            href="/shop?type=ANNOUNCEMENT"
+                            className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:text-slate-950 hover:bg-slate-100 transition-colors duration-150"
+                        >
+                            <AppIcon name="megaphone" size={15} color="slate" />
+                            <span>Notices</span>
+                        </Link>
+                        <Link
+                            href="/store"
+                            className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm transition-colors duration-150"
+                        >
+                            <AppIcon name="dashboard" size={15} color="ink" />
+                            <span>Seller Hub</span>
+                        </Link>
+                        {!authUser && (
+                            <Link
+                                href="/auth"
+                                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors duration-150"
+                            >
+                                Sign In
+                            </Link>
+                        )}
+                        <Link
+                            href="/store/add-product"
+                            className="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 active:scale-[0.97] text-white rounded-lg transition-transform duration-150 text-xs sm:text-sm font-semibold shrink-0"
+                        >
+                            <AppIcon name="plus" size={15} color="white" />
+                            <span>Post Free</span>
                         </Link>
 
-                        <button className="px-8 py-2 bg-indigo-500 hover:bg-indigo-600 transition text-white rounded-full">
-                            Login
-                        </button>
-
-                    </div>
-
-                    {/* Mobile User Button  */}
-                    <div className="sm:hidden">
-                        <button className="px-7 py-1.5 bg-indigo-500 hover:bg-indigo-600 text-sm transition text-white rounded-full">
-                            Login
+                        {/* Mobile Menu Toggle */}
+                        <button
+                            type="button"
+                            onClick={() => setMobileMenuOpen((prev) => !prev)}
+                            aria-label="Toggle navigation menu"
+                            aria-expanded={mobileMenuOpen}
+                            className="md:hidden p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition-colors duration-150"
+                        >
+                            <AppIcon name={mobileMenuOpen ? "close" : "list"} size={18} color="ink" />
                         </button>
                     </div>
                 </div>
-            </div>
-            <hr className="border-gray-300" />
-        </nav>
-    )
-}
 
-export default Navbar
+                {/* Mobile Search Row (hidden on Home where Hero has the focal search bar) */}
+                {!isHome && (
+                    <form
+                        onSubmit={handleSearch}
+                        className="lg:hidden flex items-center text-sm gap-2 bg-slate-100 border border-slate-200/80 px-3.5 py-2 rounded-lg mb-3"
+                    >
+                        <AppIcon name="search" size={16} color="muted" />
+                        <input
+                            dir="auto"
+                            className="w-full bg-transparent outline-none placeholder-slate-500 text-slate-900 text-sm"
+                            type="text"
+                            placeholder="Search items, Dhivehi, or KND-101..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                    </form>
+                )}
+
+                {/* Mobile Navigation Drawer */}
+                {mobileMenuOpen && (
+                    <div className="md:hidden pb-3 pt-1 border-t border-slate-100 grid grid-cols-2 gap-2">
+                        <Link
+                            href="/shop"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-sm font-medium text-slate-800"
+                        >
+                            <AppIcon name="shop" size={16} color="emerald" />
+                            <span>Browse Market</span>
+                        </Link>
+                        <Link
+                            href="/shop?type=ANNOUNCEMENT"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-sm font-medium text-slate-800"
+                        >
+                            <AppIcon name="megaphone" size={16} color="amberDark" />
+                            <span>Announcements</span>
+                        </Link>
+                        <Link
+                            href="/store"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-sm font-medium text-slate-800"
+                        >
+                            <AppIcon name="dashboard" size={16} color="ink" />
+                            <span>Seller Hub</span>
+                        </Link>
+                        <Link
+                            href="/create-store"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-sm font-medium text-slate-800"
+                        >
+                            <AppIcon name="user" size={16} color="emerald" />
+                            <span>Seller Profile</span>
+                        </Link>
+                    </div>
+                )}
+            </div>
+        </nav>
+    );
+};
+
+export default Navbar;
