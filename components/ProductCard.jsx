@@ -22,6 +22,7 @@ const ProductCard = ({ product }) => {
     return (
         <Link
             href={`/product/${product.id}`}
+            prefetch={true}
             className="group flex flex-col bg-white border border-slate-200/90 rounded-xl overflow-hidden hover:border-emerald-300 hover:shadow-sm transition-colors duration-150"
         >
             <div className="relative bg-[#F8F8F7] h-44 sm:h-52 w-full flex items-center justify-center overflow-hidden p-3">
@@ -34,7 +35,10 @@ const ProductCard = ({ product }) => {
                         alt={product.name}
                     />
                 ) : (
-                    <span className="text-xs text-slate-400">No Image</span>
+                    <div className="flex flex-col items-center justify-center gap-1.5 text-slate-400">
+                        <AppIcon name="image" size={28} color="light" />
+                        <span className="text-xs font-medium">No Image</span>
+                    </div>
                 )}
 
                 <span className="absolute top-2.5 left-2.5 text-[11px] font-bold px-2 py-0.5 rounded bg-slate-950/85 text-white tracking-wide">

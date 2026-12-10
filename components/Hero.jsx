@@ -33,14 +33,13 @@ const Hero = () => {
                     </p>
 
                     <h1 className="mt-4 sm:mt-5 text-[2.15rem] sm:text-5xl lg:text-[3.5rem] font-semibold tracking-tight text-slate-950 leading-[1.08]">
-                        Kanditheemu&apos;s market,{" "}
-                        <span className="text-slate-400">without the Viber clutter.</span>
+                        The new era of{" "}
+                        <span className="text-emerald-600">Kanditheemu marketplace</span>
                     </h1>
 
                     <p className="mt-4 sm:mt-5 text-sm sm:text-base lg:text-lg text-slate-500 max-w-lg leading-relaxed">
-                        Browse items, posters, and island announcements by name, Dhivehi, or{" "}
-                        <span className="text-slate-800 font-medium">KND-101</span> code — 100% free
-                        for everyone on the island.
+                        Browse items, posters, and island announcements by name or item code — 100%
+                        free for everyone on the island.
                     </p>
 
                     {/* Clean Unified Focal Search Bar */}

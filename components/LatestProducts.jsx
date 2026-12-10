@@ -11,7 +11,7 @@ const LatestProducts = () => {
     const bannedStoreIds = new Set(stores.filter((s) => s.isBanned).map((s) => s.id));
 
     const visibleItems = products
-        .filter((p) => p.listingType !== "ANNOUNCEMENT" && !bannedStoreIds.has(p.storeId))
+        .filter((p) => !p.isHidden && p.listingType !== "ANNOUNCEMENT" && !bannedStoreIds.has(p.storeId))
         .slice()
         .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 

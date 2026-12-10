@@ -4,7 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
-import { toggleProductStock, deleteProduct } from "@/lib/features/product/productSlice";
+import {
+    toggleProductStock,
+    toggleProductHidden,
+    deleteProduct,
+} from "@/lib/features/product/productSlice";
 import { formatPriceMVR, shareListingToViber } from "@/lib/kanditheemu";
 import { createClient } from "@/lib/supabase/client";
 import AppIcon from "@/components/AppIcon";
@@ -47,6 +51,26 @@ export default function StoreManageProducts() {
             nextStock
                 ? `${product.itemCode} marked as In Stock`
                 : `${product.itemCode} marked as Sold Out`
+        );
+    };
+
+    const handleToggleHidden = async (product) => {
+        const supabase = createClient();
+        const nextHidden = !product.isHidden;
+        const { error } = await supabase
+            .from("products")
+            .update({ is_hidden: nextHidden })
+            .eq("id", product.id);
+
+        if (error) {
+            toast.error(error.message);
+            return;
+        }
+        dispatch(toggleProductHidden(product.id));
+        toast.success(
+            nextHidden
+                ? `${product.itemCode} is now hidden from buyers`
+                : `${product.itemCode} is now visible to buyers`
         );
     };
 
@@ -99,18 +123,30 @@ export default function StoreManageProducts() {
                             className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                         >
                             <div className="flex items-center gap-3.5">
-                                <Image
-                                    src={product.images?.[0]}
-                                    alt={product.name}
-                                    width={64}
-                                    height={64}
-                                    className="size-16 rounded-lg object-contain bg-[#F8F8F7] border border-slate-200/80 p-1 shrink-0"
-                                />
+                                {product.images?.[0] ? (
+                                    <Image
+                                        src={product.images[0]}
+                                        alt={product.name}
+                                        width={64}
+                                        height={64}
+                                        className="size-16 rounded-lg object-contain bg-[#F8F8F7] border border-slate-200/80 p-1 shrink-0"
+                                    />
+                                ) : (
+                                    <div className="size-16 rounded-lg bg-[#F8F8F7] border border-slate-200/80 flex flex-col items-center justify-center text-slate-400 shrink-0">
+                                        <AppIcon name="image" size={18} color="light" />
+                                        <span className="text-[9px] mt-0.5">No Image</span>
+                                    </div>
+                                )}
                                 <div>
                                     <div className="flex items-center gap-2 flex-wrap">
                                         <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-950 text-white">
                                             {product.itemCode}
                                         </span>
+                                        {product.isHidden && (
+                                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">
+                                                Hidden
+                                            </span>
+                                        )}
                                         {product.listingType === "ANNOUNCEMENT" && (
                                             <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900">
                                                 Announcement
@@ -160,6 +196,23 @@ export default function StoreManageProducts() {
                                     }`}
                                 >
                                     {product.inStock ? "Mark Sold Out" : "Mark In Stock"}
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => handleToggleHidden(product)}
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150 ${
+                                        product.isHidden
+                                            ? "bg-slate-900 hover:bg-slate-800 text-white"
+                                            : "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
+                                    }`}
+                                >
+                                    <AppIcon
+                                        name={product.isHidden ? "eye" : "eye-off"}
+                                        size={13}
+                                        color={product.isHidden ? "white" : "slate"}
+                                    />
+                                    <span>{product.isHidden ? "Unhide" : "Hide"}</span>
                                 </button>
 
                                 <button

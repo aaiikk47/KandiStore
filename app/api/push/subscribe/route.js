@@ -53,3 +53,42 @@ export async function POST(request) {
         );
     }
 }
+
+export async function DELETE(request) {
+    try {
+        const supabase = await createServerSupabase();
+        const {
+            data: { user },
+            error: authError,
+        } = await supabase.auth.getUser();
+
+        if (authError || !user) {
+            return NextResponse.json({ ok: false, error: "Sign in required" }, { status: 401 });
+        }
+
+        const body = await request.json().catch(() => ({}));
+        const { endpoint, storeId } = body || {};
+
+        let query = supabase.from("push_subscriptions").delete().eq("user_id", user.id);
+        if (endpoint) {
+            query = query.eq("endpoint", endpoint);
+        } else if (storeId) {
+            query = query.eq("store_id", storeId);
+        }
+
+        const { error } = await query;
+        if (error) {
+            return NextResponse.json({ ok: false, error: error.message }, { status: 403 });
+        }
+
+        return NextResponse.json({
+            ok: true,
+            message: "Mobile push notifications disabled.",
+        });
+    } catch {
+        return NextResponse.json(
+            { ok: false, error: "Could not disable notifications" },
+            { status: 400 }
+        );
+    }
+}

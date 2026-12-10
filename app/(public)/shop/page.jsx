@@ -25,6 +25,7 @@ function ShopContent() {
     const storeMap = new Map(stores.map((s) => [s.id, s]));
 
     const filteredProducts = products.filter((product) => {
+        if (product.isHidden) return false;
         const store = storeMap.get(product.storeId) || product.store;
         if (store?.isBanned) return false;
 

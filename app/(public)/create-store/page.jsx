@@ -219,7 +219,7 @@ export default function CreateStore() {
 
                     <label className="inline-flex items-center gap-4 cursor-pointer">
                         <Image
-                            src={logoPreview || assets.upload_area}
+                            src={logoPreview || "/logo-website-256.png"}
                             alt="Profile logo"
                             width={80}
                             height={80}

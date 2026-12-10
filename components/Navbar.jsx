@@ -3,16 +3,34 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import toast from "react-hot-toast";
+import { createClient } from "@/lib/supabase/client";
+import {
+    setAuthUser,
+    setCurrentSellerStoreId,
+} from "@/lib/features/marketplace/marketplaceSlice";
 import AppIcon from "./AppIcon";
+import ThemeToggle from "./ThemeToggle";
 
 const Navbar = () => {
     const router = useRouter();
+    const dispatch = useDispatch();
     const pathname = usePathname();
     const isHome = pathname === "/";
     const authUser = useSelector((state) => state.marketplace.authUser);
     const [search, setSearch] = useState("");
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+    const handleSignOut = async () => {
+        const supabase = createClient();
+        await supabase.auth.signOut();
+        dispatch(setAuthUser(null));
+        dispatch(setCurrentSellerStoreId(null));
+        setMobileMenuOpen(false);
+        toast.success("Signed out.");
+        router.push("/");
+    };
 
     const handleSearch = (e) => {
         e.preventDefault();
@@ -25,7 +43,7 @@ const Navbar = () => {
     };
 
     return (
-        <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/90">
+        <nav className="sticky top-[var(--pwa-top-offset)] z-40 bg-white/95 backdrop-blur border-b border-slate-200/90">
             <div className="mx-4 sm:mx-6">
                 <div className="flex items-center justify-between gap-3 max-w-7xl mx-auto py-3">
                     <Link href="/" className="flex items-center gap-2.5 shrink-0">
@@ -106,6 +124,8 @@ const Navbar = () => {
                             <span>Post Free</span>
                         </Link>
 
+                        <ThemeToggle className="hidden sm:inline-flex" />
+
                         {/* Mobile Menu Toggle */}
                         <button
                             type="button"
@@ -170,7 +190,7 @@ const Navbar = () => {
                             <AppIcon name="dashboard" size={16} color="ink" />
                             <span>Seller Hub</span>
                         </Link>
-                        {!authUser && (
+                        {!authUser ? (
                             <Link
                                 href="/auth"
                                 onClick={() => setMobileMenuOpen(false)}
@@ -179,7 +199,20 @@ const Navbar = () => {
                                 <AppIcon name="user" size={16} color="emerald" />
                                 <span>Sign In</span>
                             </Link>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={handleSignOut}
+                                className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-sm font-medium text-rose-700 text-left"
+                            >
+                                <AppIcon name="logout" size={16} color="rose" />
+                                <span>Sign Out</span>
+                            </button>
                         )}
+                        <ThemeToggle
+                            showLabel
+                            className="col-span-2 justify-start bg-slate-50 border-0"
+                        />
                     </div>
                 )}
             </div>

@@ -192,7 +192,7 @@ export default function Dashboard() {
             {/* Recent Buy Now Requests */}
             <div className="bg-white border border-slate-200 rounded-xl p-5">
                 <div className="flex items-center justify-between mb-4">
-                    <h2 className="font-semibold text-slate-950">Recent Buy Now Orders</h2>
+                    <h2 className="font-semibold text-slate-950">Recent Orders</h2>
                     <Link
                         href="/store/orders"
                         className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
@@ -204,7 +204,7 @@ export default function Dashboard() {
 
                 {myRequests.length === 0 ? (
                     <p className="text-sm text-slate-500 py-6 text-center">
-                        No Buy Now requests yet. Share your listings on Viber with their Item Code!
+                        No requests yet. Share your listings on Viber!
                     </p>
                 ) : (
                     <div className="space-y-3">

@@ -84,7 +84,9 @@ const ProductDetails = ({ product }) => {
 
                 <div
                     onClick={() => mainImage && setZoomOpen(true)}
-                    className="relative flex-1 flex justify-center items-center min-h-[300px] sm:min-h-[420px] bg-[#F8F8F7] border border-slate-200/80 rounded-2xl p-4 cursor-zoom-in group"
+                    className={`relative flex-1 flex justify-center items-center min-h-[300px] sm:min-h-[420px] bg-[#F8F8F7] border border-slate-200/80 rounded-2xl p-4 group ${
+                        mainImage ? "cursor-zoom-in" : ""
+                    }`}
                 >
                     {mainImage ? (
                         <Image
@@ -95,7 +97,10 @@ const ProductDetails = ({ product }) => {
                             className="max-h-[400px] w-auto object-contain rounded-lg"
                         />
                     ) : (
-                        <span className="text-slate-400 text-sm">No image attached</span>
+                        <div className="flex flex-col items-center justify-center gap-2 text-slate-400">
+                            <AppIcon name="image" size={40} color="light" />
+                            <span className="text-sm font-medium">No image uploaded</span>
+                        </div>
                     )}
                     {mainImage && (
                         <span className="absolute bottom-3 right-3 bg-slate-950/80 text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity duration-150">

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import AppIcon from "@/components/AppIcon";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const StoreNavbar = ({ storeInfo }) => {
     return (
@@ -25,6 +26,7 @@ const StoreNavbar = ({ storeInfo }) => {
             </Link>
 
             <div className="flex items-center gap-2 sm:gap-3">
+                <ThemeToggle />
                 {storeInfo?.username && (
                     <Link
                         href={`/shop/${storeInfo.username}`}

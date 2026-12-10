@@ -2,6 +2,7 @@
 
 import ProductCard from "@/components/ProductCard";
 import AppIcon from "@/components/AppIcon";
+import SellerReviews from "@/components/SellerReviews";
 import { useParams } from "next/navigation";
 import { useSelector } from "react-redux";
 import Image from "next/image";
@@ -44,7 +45,7 @@ export default function StoreShop() {
         );
     }
 
-    const storeProducts = products.filter((p) => p.storeId === storeInfo.id);
+    const storeProducts = products.filter((p) => p.storeId === storeInfo.id && !p.isHidden);
     const biz = getBusinessTypeMeta(storeInfo.businessType);
 
     return (
@@ -53,9 +54,9 @@ export default function StoreShop() {
                 {/* Store Profile Header */}
                 <div className="bg-[#FAFAF9] border border-slate-200/90 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center md:items-start gap-6">
                     <Image
-                        src={storeInfo.logo}
+                        src={storeInfo.logo || "/logo-website-256.png"}
                         alt={storeInfo.name}
-                        className="size-28 sm:size-32 object-cover border-2 border-white shadow-xs rounded-2xl shrink-0"
+                        className="size-28 sm:size-32 object-contain bg-white p-1 border-2 border-white shadow-xs rounded-2xl shrink-0"
                         width={200}
                         height={200}
                     />
@@ -168,7 +169,7 @@ export default function StoreShop() {
                 </div>
 
                 {/* Seller Listings */}
-                <div className="mt-10 mb-24">
+                <div className="mt-10 mb-14">
                     <h2 className="text-xl font-semibold text-slate-950 mb-5">
                         Listings from {storeInfo.name} ({storeProducts.length})
                     </h2>
@@ -181,6 +182,15 @@ export default function StoreShop() {
                     ) : (
                         <p className="text-sm text-slate-500">No items posted yet.</p>
                     )}
+                </div>
+
+                {/* Seller Reviews & 5-Star Ratings */}
+                <div className="pt-8 pb-20 border-t border-slate-200">
+                    <SellerReviews
+                        storeId={storeInfo.id}
+                        storeName={storeInfo.name}
+                        storeUserId={storeInfo.userId}
+                    />
                 </div>
             </div>
         </div>

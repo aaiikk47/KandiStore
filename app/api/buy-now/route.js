@@ -107,11 +107,22 @@ export async function POST(request) {
                 .select("id, endpoint, p256dh, auth")
                 .eq("store_id", product.store_id);
 
+            const title = product.price
+                ? `New Order · ${formatPriceMVR(product.price)}`
+                : `New Order${product.item_code ? ` · ${product.item_code}` : ""}`;
+            const itemLine = product.item_code
+                ? `${product.name} (${product.item_code})`
+                : product.name;
+            const fulfillment = finalDelivery ? "Delivery" : "Pickup";
+            const compactNote = cleanNote ? cleanNote.replace(/\s+/g, " ") : "";
+            const noteSnippet = compactNote
+                ? ` — "${compactNote.length > 60 ? `${compactNote.slice(0, 57)}…` : compactNote}"`
+                : "";
+
             const payload = JSON.stringify({
-                title: `New Buy Now (${product.item_code}) — KandiStore`,
-                body: `${cleanName} (${cleanMobile}) wants ${product.name}${
-                    product.price ? ` · ${formatPriceMVR(product.price)}` : ""
-                }${finalDelivery ? " [Delivery]" : ""}`,
+                title,
+                body: `${itemLine}\n${cleanName} · ${fulfillment}${noteSnippet}`,
+                tag: `order-${inserted.id}`,
                 url: "/store/orders",
             });
 

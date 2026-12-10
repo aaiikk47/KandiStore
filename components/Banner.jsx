@@ -6,8 +6,19 @@ import AppIcon from "./AppIcon";
 
 export default function Banner() {
     const [isOpen, setIsOpen] = React.useState(true);
+    const [isStandalone, setIsStandalone] = React.useState(false);
 
-    if (!isOpen) return null;
+    React.useEffect(() => {
+        if (typeof window === "undefined") return;
+        const standalone =
+            window.matchMedia?.("(display-mode: standalone)")?.matches ||
+            window.navigator.standalone === true;
+        if (standalone) {
+            setIsStandalone(true);
+        }
+    }, []);
+
+    if (!isOpen || isStandalone) return null;
 
     return (
         <div className="w-full px-4 py-2 text-xs font-medium text-slate-100 bg-slate-950 border-b border-slate-800">

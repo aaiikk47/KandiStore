@@ -37,7 +37,14 @@
       "box": { "id": "82465", "commonName": "box" },
       "user": { "id": "82751", "commonName": "user" },
       "arrow-right": { "id": "85463", "commonName": "right" },
-      "external-link": { "id": "82787", "commonName": "external-link" }
+      "external-link": { "id": "82787", "commonName": "external-link" },
+      "star": { "id": "85784", "commonName": "star--v2" },
+      "star-filled": { "id": "96206", "commonName": "filled-star" },
+      "eye": { "id": "85028", "commonName": "visible" },
+      "eye-off": { "id": "96151", "commonName": "invisible" },
+      "moon": { "id": "96205", "commonName": "do-not-disturb-2" },
+      "sun": { "id": "82718", "commonName": "sun" },
+      "logout": { "id": "82792", "commonName": "exit" }
     }
   }
 }

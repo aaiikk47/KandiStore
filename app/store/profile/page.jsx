@@ -1,19 +1,52 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
-import { assets } from "@/assets/assets";
 import { BUSINESS_TYPES } from "@/lib/kanditheemu";
-import { updateStore, removeStore } from "@/lib/features/marketplace/marketplaceSlice";
+import {
+    updateStore,
+    removeStore,
+    setAuthUser,
+    setCurrentSellerStoreId,
+} from "@/lib/features/marketplace/marketplaceSlice";
 import { setProduct } from "@/lib/features/product/productSlice";
 import { createClient } from "@/lib/supabase/client";
 import { mapStoreFromDb } from "@/lib/supabase/mappers";
 import { compressImageForUpload } from "@/lib/imageCompress";
 import AppIcon from "@/components/AppIcon";
 import CustomSelect from "@/components/CustomSelect";
+
+function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+}
+
+function buildFormFromStore(store) {
+    return {
+        name: store.name || "",
+        businessType: store.businessType || "INDIVIDUAL",
+        contact: store.contact || "",
+        email: store.email || "",
+        address: store.address || "Kanditheemu, Shaviyani Atoll",
+        description: store.description || "",
+        acceptsCash: Boolean(store.acceptsCash),
+        bmlAccountName: store.bmlAccountName || "",
+        bmlAccountNumber: store.bmlAccountNumber || "",
+        mibAccountName: store.mibAccountName || "",
+        mibAccountNumber: store.mibAccountNumber || "",
+        offersDelivery: Boolean(store.offersDelivery),
+        deliveryNote: store.deliveryNote || "",
+    };
+}
 
 export default function SellerProfilePage() {
     const router = useRouter();
@@ -33,7 +66,13 @@ export default function SellerProfilePage() {
     const [saving, setSaving] = useState(false);
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [deleting, setDeleting] = useState(false);
+    const [signingOut, setSigningOut] = useState(false);
 
+    // Push notifications toggle state
+    const [pushEnabled, setPushEnabled] = useState(false);
+    const [pushBusy, setPushBusy] = useState(false);
+
+    const [initialForm, setInitialForm] = useState(null);
     const [form, setForm] = useState({
         name: "",
         businessType: "INDIVIDUAL",
@@ -52,24 +91,37 @@ export default function SellerProfilePage() {
 
     useEffect(() => {
         if (store) {
-            setForm({
-                name: store.name || "",
-                businessType: store.businessType || "INDIVIDUAL",
-                contact: store.contact || "",
-                email: store.email || "",
-                address: store.address || "Kanditheemu, Shaviyani Atoll",
-                description: store.description || "",
-                acceptsCash: Boolean(store.acceptsCash),
-                bmlAccountName: store.bmlAccountName || "",
-                bmlAccountNumber: store.bmlAccountNumber || "",
-                mibAccountName: store.mibAccountName || "",
-                mibAccountNumber: store.mibAccountNumber || "",
-                offersDelivery: Boolean(store.offersDelivery),
-                deliveryNote: store.deliveryNote || "",
-            });
-            setLogoPreview(store.logo || null);
+            const next = buildFormFromStore(store);
+            setForm(next);
+            setInitialForm(next);
+            setLogoPreview(store.logo || "/logo-website-256.png");
         }
     }, [store]);
+
+    useEffect(() => {
+        let mounted = true;
+        const checkPush = async () => {
+            if (typeof window === "undefined" || !("Notification" in window)) return;
+            if (Notification.permission !== "granted" || !("serviceWorker" in navigator)) return;
+            try {
+                const reg = await navigator.serviceWorker.ready;
+                const sub = await reg.pushManager.getSubscription();
+                if (mounted && sub) setPushEnabled(true);
+            } catch {
+                // Ignore
+            }
+        };
+        checkPush();
+        return () => {
+            mounted = false;
+        };
+    }, []);
+
+    const isDirty = useMemo(() => {
+        if (logoFile) return true;
+        if (!initialForm) return false;
+        return JSON.stringify(form) !== JSON.stringify(initialForm);
+    }, [form, initialForm, logoFile]);
 
     const onChange = (e) => {
         const { name, value, type, checked } = e.target;
@@ -84,6 +136,76 @@ export default function SellerProfilePage() {
         if (file) {
             setLogoFile(file);
             setLogoPreview(URL.createObjectURL(file));
+        }
+    };
+
+    const handleToggleNotifications = async () => {
+        if (!store?.id || pushBusy) return;
+
+        if (
+            typeof window === "undefined" ||
+            !("Notification" in window) ||
+            !("serviceWorker" in navigator)
+        ) {
+            toast.error("Add KandiStore to your Home Screen to manage push notifications.");
+            return;
+        }
+
+        setPushBusy(true);
+        try {
+            const reg = await navigator.serviceWorker.ready;
+
+            if (pushEnabled) {
+                const sub = await reg.pushManager.getSubscription();
+                const endpoint = sub?.endpoint;
+                if (sub) {
+                    await sub.unsubscribe().catch(() => {});
+                }
+                await fetch("/api/push/subscribe", {
+                    method: "DELETE",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ storeId: store.id, endpoint }),
+                });
+                setPushEnabled(false);
+                toast.success("Notifications turned off.");
+            } else {
+                const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+                if (!vapidKey) {
+                    toast.error("Push configuration is not ready yet.");
+                    return;
+                }
+                const permission = await Notification.requestPermission();
+                if (permission !== "granted") {
+                    toast.error("Notification permission was not granted.");
+                    return;
+                }
+                let sub = await reg.pushManager.getSubscription();
+                if (!sub) {
+                    sub = await reg.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: urlBase64ToUint8Array(vapidKey),
+                    });
+                }
+                const res = await fetch("/api/push/subscribe", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        storeId: store.id,
+                        subscription: sub.toJSON(),
+                    }),
+                });
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    toast.error(err.error || "Could not enable notifications.");
+                    return;
+                }
+                setPushEnabled(true);
+                toast.success("Notifications turned on!");
+            }
+        } catch {
+            toast.error("Could not update notification settings on this browser.");
+        } finally {
+            setPushBusy(false);
         }
     };
 
@@ -149,11 +271,27 @@ export default function SellerProfilePage() {
                 return;
             }
 
-            dispatch(updateStore(mapStoreFromDb(updated)));
+            const mapped = mapStoreFromDb(updated);
+            dispatch(updateStore(mapped));
             setLogoFile(null);
+            setInitialForm(buildFormFromStore(mapped));
             toast.success("Seller profile updated!");
         } finally {
             setSaving(false);
+        }
+    };
+
+    const handleSignOut = async () => {
+        setSigningOut(true);
+        try {
+            const supabase = createClient();
+            await supabase.auth.signOut();
+            dispatch(setAuthUser(null));
+            dispatch(setCurrentSellerStoreId(null));
+            toast.success("Signed out.");
+            router.push("/");
+        } finally {
+            setSigningOut(false);
         }
     };
 
@@ -181,16 +319,16 @@ export default function SellerProfilePage() {
     if (!store) return null;
 
     return (
-        <div className="max-w-3xl pb-20 space-y-8">
+        <div className={`max-w-3xl space-y-8 ${isDirty ? "pb-32" : "pb-20"}`}>
             <div>
                 <h1 className="text-2xl font-bold tracking-tight text-slate-950">Seller Profile</h1>
                 <p className="text-sm text-slate-500 mt-1">
-                    View and update your KandiStore seller details, BML/MIB banking info, and delivery
-                    settings.
+                    View and update your KandiStore seller details, BML/MIB banking info,
+                    notifications, and delivery settings.
                 </p>
             </div>
 
-            <form onSubmit={handleSave} className="space-y-6">
+            <form id="seller-profile-form" onSubmit={handleSave} className="space-y-6">
                 <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
                     <h2 className="font-semibold text-slate-900 flex items-center gap-2">
                         <AppIcon name="user" size={18} color="emerald" />
@@ -199,11 +337,11 @@ export default function SellerProfilePage() {
 
                     <label className="inline-flex items-center gap-4 cursor-pointer">
                         <Image
-                            src={logoPreview || assets.upload_area}
+                            src={logoPreview || "/logo-website-256.png"}
                             alt={form.name || "Profile logo"}
                             width={80}
                             height={80}
-                            className="size-16 rounded-xl object-cover border border-slate-200"
+                            className="size-16 rounded-xl object-contain bg-slate-50 p-1 border border-slate-200"
                         />
                         <div className="text-xs text-slate-600">
                             <p className="font-semibold text-slate-800">Change Profile Photo / Logo</p>
@@ -382,6 +520,41 @@ export default function SellerProfilePage() {
                     </div>
                 </div>
 
+                {/* Notifications On / Off Toggle (right after Banking Details) */}
+                <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 flex items-center justify-between gap-4">
+                    <div className="flex items-start gap-3">
+                        <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200/70 shrink-0">
+                            <AppIcon name="bell" size={18} color="emerald" />
+                        </div>
+                        <div>
+                            <h2 className="font-semibold text-slate-900 text-sm sm:text-base">
+                                Notifications
+                            </h2>
+                            <p className="text-xs text-slate-500 mt-0.5">
+                                {pushEnabled
+                                    ? "On — You receive instant mobile order alerts on this device."
+                                    : "Off — Turn on to receive instant mobile order alerts."}
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        role="switch"
+                        aria-checked={pushEnabled}
+                        disabled={pushBusy}
+                        onClick={handleToggleNotifications}
+                        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 disabled:opacity-60 ${
+                            pushEnabled ? "bg-emerald-700" : "bg-slate-300"
+                        }`}
+                    >
+                        <span
+                            className={`inline-block size-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                                pushEnabled ? "translate-x-6" : "translate-x-1"
+                            }`}
+                        />
+                    </button>
+                </div>
+
                 {/* Delivery Option */}
                 <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
                     <h2 className="font-semibold text-slate-900 flex items-center gap-2">
@@ -416,15 +589,26 @@ export default function SellerProfilePage() {
                         </div>
                     )}
                 </div>
-
-                <button
-                    type="submit"
-                    disabled={saving}
-                    className="w-full sm:w-auto px-7 py-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white font-semibold text-sm transition-transform duration-150 disabled:opacity-60"
-                >
-                    {saving ? "Saving changes..." : "Save Profile Changes"}
-                </button>
             </form>
+
+            {/* Sign Out Section (before Delete Seller Profile) */}
+            <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 className="font-semibold text-slate-900 text-sm sm:text-base">Account</h2>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                        Signed in as <strong>{authUser?.email}</strong>
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    disabled={signingOut}
+                    onClick={handleSignOut}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold disabled:opacity-60 shrink-0"
+                >
+                    <AppIcon name="logout" size={15} color="ink" />
+                    <span>{signingOut ? "Signing out..." : "Sign Out"}</span>
+                </button>
+            </div>
 
             {/* Delete Seller Profile Section */}
             <div className="bg-rose-50/60 border border-rose-200 rounded-xl p-5 sm:p-6 space-y-3">
@@ -465,6 +649,38 @@ export default function SellerProfilePage() {
                     </div>
                 )}
             </div>
+
+            {/* Sticky Bottom Save Bar — shown only when a change is made */}
+            {isDirty && (
+                <div className="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-4 sm:px-6 py-3 shadow-lg">
+                    <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
+                        <p className="text-xs sm:text-sm font-medium text-slate-700">
+                            You have unsaved profile changes
+                        </p>
+                        <div className="flex items-center gap-2 shrink-0">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    if (initialForm) setForm(initialForm);
+                                    setLogoFile(null);
+                                    setLogoPreview(store.logo || "/logo-website-256.png");
+                                }}
+                                className="px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-medium"
+                            >
+                                Discard
+                            </button>
+                            <button
+                                type="submit"
+                                form="seller-profile-form"
+                                disabled={saving}
+                                className="px-5 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm transition-transform duration-150 disabled:opacity-60"
+                            >
+                                {saving ? "Saving..." : "Save Profile Changes"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

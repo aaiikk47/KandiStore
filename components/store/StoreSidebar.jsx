@@ -21,15 +21,13 @@ const StoreSidebar = ({ storeInfo }) => {
     return (
         <aside className="w-full sm:w-60 sm:min-w-60 sm:h-full border-b sm:border-b-0 sm:border-r border-slate-200 bg-white shrink-0">
             <div className="hidden sm:flex flex-col gap-2 justify-center items-center pt-7 px-4 text-center mb-4">
-                {storeInfo?.logo && (
-                    <Image
-                        className="w-14 h-14 rounded-xl object-cover border border-slate-200"
-                        src={storeInfo.logo}
-                        alt={storeInfo.name}
-                        width={60}
-                        height={60}
-                    />
-                )}
+                <Image
+                    className="w-14 h-14 rounded-xl object-contain bg-slate-50 p-1 border border-slate-200"
+                    src={storeInfo?.logo || "/logo-website-256.png"}
+                    alt={storeInfo?.name || "KandiStore Seller"}
+                    width={60}
+                    height={60}
+                />
                 <p dir="auto" className="text-sm font-semibold text-slate-900 line-clamp-1">
                     {storeInfo?.name}
                 </p>

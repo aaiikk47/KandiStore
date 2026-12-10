@@ -31,13 +31,21 @@ export const metadata = {
 };
 
 export const viewport = {
-    themeColor: "#07215A",
+    width: "device-width",
+    initialScale: 1,
+    viewportFit: "cover",
+    themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }) {
     return (
-        <html lang="en">
+        <html lang="en" suppressHydrationWarning>
             <head>
+                <script
+                    dangerouslySetInnerHTML={{
+                        __html: `(function(){try{var t=localStorage.getItem('kandistore_theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}})();`,
+                    }}
+                />
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
                 <link
@@ -46,10 +54,18 @@ export default function RootLayout({ children }) {
                 />
             </head>
             <body className="font-sans antialiased bg-white text-slate-800">
+                <div
+                    aria-hidden="true"
+                    className="fixed top-0 inset-x-0 z-50 pointer-events-none bg-white"
+                    style={{ height: "var(--pwa-top-offset)" }}
+                />
                 <StoreProvider>
                     <SupabaseDataSync />
                     <PwaRegister />
-                    <Toaster position="top-center" />
+                    <Toaster
+                        position="top-center"
+                        containerStyle={{ top: "calc(var(--pwa-top-offset) + 12px)" }}
+                    />
                     {children}
                 </StoreProvider>
             </body>

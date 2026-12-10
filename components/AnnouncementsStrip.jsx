@@ -11,7 +11,7 @@ export default function AnnouncementsStrip() {
 
     const bannedStoreIds = new Set(stores.filter((s) => s.isBanned).map((s) => s.id));
     const announcements = products.filter(
-        (p) => p.listingType === "ANNOUNCEMENT" && p.inStock && !bannedStoreIds.has(p.storeId)
+        (p) => !p.isHidden && p.listingType === "ANNOUNCEMENT" && p.inStock && !bannedStoreIds.has(p.storeId)
     );
 
     if (announcements.length === 0) return null;

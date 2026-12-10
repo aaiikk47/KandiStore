@@ -1,10 +1,11 @@
+import { cache } from "react";
 import ProductPageClient from "@/components/ProductPageClient";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { mapProductFromDb } from "@/lib/supabase/mappers";
 import { productDummyData } from "@/assets/assets";
 import { formatPriceMVR } from "@/lib/kanditheemu";
 
-async function getProductForMetadata(productId) {
+const getProductForMetadata = cache(async function getProductForMetadata(productId) {
     const isUuid =
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(productId || "");
 
@@ -26,7 +27,7 @@ async function getProductForMetadata(productId) {
     }
 
     return productDummyData.find((p) => p.id === productId) || null;
-}
+});
 
 export async function generateMetadata({ params }) {
     const { productId } = await params;
@@ -73,16 +74,6 @@ export async function generateMetadata({ params }) {
 
 export default async function ProductPage({ params }) {
     const { productId } = await params;
-    const initialProduct = await getProductForMetadata(productId);
-
-    // Only pass serializable DB product as initialProduct (demo static imports stay in Redux)
-    const isUuid =
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(productId || "");
-
-    return (
-        <ProductPageClient
-            productId={productId}
-            initialProduct={isUuid ? initialProduct : null}
-        />
-    );
+    // Render immediately from client Redux cache (with client fallback for direct links)
+    return <ProductPageClient productId={productId} />;
 }
