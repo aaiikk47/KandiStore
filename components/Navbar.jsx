@@ -40,11 +40,11 @@ const Navbar = () => {
                         </div>
                     </Link>
 
-                    {/* Desktop Search (hidden on Home where Hero has the focal search bar) */}
+                    {/* Desktop Search with Search button on the right */}
                     {!isHome && (
                         <form
                             onSubmit={handleSearch}
-                            className="hidden lg:flex items-center flex-1 max-w-md text-sm gap-2.5 bg-slate-100/90 border border-slate-200/80 px-3.5 py-2 rounded-lg focus-within:bg-white focus-within:border-emerald-600 transition-colors duration-150"
+                            className="hidden lg:flex items-center flex-1 max-w-md text-sm gap-2 bg-slate-100/90 border border-slate-200/80 pl-3.5 pr-1.5 py-1.5 rounded-lg focus-within:bg-white focus-within:border-emerald-600 transition-colors duration-150"
                         >
                             <AppIcon name="search" size={16} color="muted" />
                             <input
@@ -55,6 +55,12 @@ const Navbar = () => {
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                             />
+                            <button
+                                type="submit"
+                                className="px-3 py-1.5 rounded-md bg-slate-950 hover:bg-slate-800 text-white text-xs font-semibold shrink-0 transition-colors duration-150"
+                            >
+                                Search
+                            </button>
                         </form>
                     )}
 
@@ -109,11 +115,11 @@ const Navbar = () => {
                     </div>
                 </div>
 
-                {/* Mobile Search Row (hidden on Home where Hero has the focal search bar) */}
+                {/* Mobile Search Row with Search button on the right */}
                 {!isHome && (
                     <form
                         onSubmit={handleSearch}
-                        className="lg:hidden flex items-center text-sm gap-2 bg-slate-100 border border-slate-200/80 px-3.5 py-2 rounded-lg mb-3"
+                        className="lg:hidden flex items-center text-sm gap-2 bg-slate-100 border border-slate-200/80 pl-3.5 pr-1.5 py-1.5 rounded-lg mb-3"
                     >
                         <AppIcon name="search" size={16} color="muted" />
                         <input
@@ -124,6 +130,12 @@ const Navbar = () => {
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                         />
+                        <button
+                            type="submit"
+                            className="px-3 py-1.5 rounded-md bg-slate-950 hover:bg-slate-800 text-white text-xs font-semibold shrink-0"
+                        >
+                            Search
+                        </button>
                     </form>
                 )}
 
@@ -154,14 +166,16 @@ const Navbar = () => {
                             <AppIcon name="dashboard" size={16} color="ink" />
                             <span>Seller Hub</span>
                         </Link>
-                        <Link
-                            href="/create-store"
-                            onClick={() => setMobileMenuOpen(false)}
-                            className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-sm font-medium text-slate-800"
-                        >
-                            <AppIcon name="user" size={16} color="emerald" />
-                            <span>Seller Profile</span>
-                        </Link>
+                        {!authUser && (
+                            <Link
+                                href="/auth"
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-sm font-medium text-slate-800"
+                            >
+                                <AppIcon name="user" size={16} color="emerald" />
+                                <span>Sign In</span>
+                            </Link>
+                        )}
                     </div>
                 )}
             </div>

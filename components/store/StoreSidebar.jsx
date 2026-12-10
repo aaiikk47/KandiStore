@@ -15,7 +15,7 @@ const StoreSidebar = ({ storeInfo }) => {
         { name: "Post Item / Ad", shortName: "Post", href: "/store/add-product", icon: "plus" },
         { name: "My Listings", shortName: "Listings", href: "/store/manage-product", icon: "box" },
         { name: "Buy Now Orders", shortName: "Orders", href: "/store/orders", icon: "list" },
-        { name: "New Seller Profile", shortName: "Profile", href: "/create-store", icon: "user" },
+        { name: "Seller Profile", shortName: "Profile", href: "/store/profile", icon: "user" },
     ];
 
     return (

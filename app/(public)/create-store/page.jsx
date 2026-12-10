@@ -14,18 +14,31 @@ import { mapStoreFromDb } from "@/lib/supabase/mappers";
 import AppIcon from "@/components/AppIcon";
 import CustomSelect from "@/components/CustomSelect";
 
+function slugifyStoreName(name) {
+    const base = String(name || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 32);
+    return base.length >= 2 ? base : `seller-${Date.now().toString().slice(-6)}`;
+}
+
 export default function CreateStore() {
     const router = useRouter();
     const dispatch = useDispatch();
     const authUser = useSelector((state) => state.marketplace.authUser);
     const authLoaded = useSelector((state) => state.marketplace.authLoaded);
+    const stores = useSelector((state) => state.marketplace.stores);
+
+    const existingStore = authUser
+        ? stores.find((s) => s.userId === authUser.id)
+        : null;
 
     const [logoFile, setLogoFile] = useState(null);
     const [logoPreview, setLogoPreview] = useState(null);
     const [submitting, setSubmitting] = useState(false);
     const [form, setForm] = useState({
         name: "",
-        username: "",
         businessType: "INDIVIDUAL",
         contact: "",
         email: "",
@@ -39,6 +52,12 @@ export default function CreateStore() {
         offersDelivery: false,
         deliveryNote: "",
     });
+
+    useEffect(() => {
+        if (existingStore) {
+            router.replace("/store/profile");
+        }
+    }, [existingStore, router]);
 
     useEffect(() => {
         if (authUser?.email && !form.email) {
@@ -69,19 +88,8 @@ export default function CreateStore() {
             router.push("/auth?next=/create-store");
             return;
         }
-        if (!form.name.trim() || !form.username.trim() || !form.contact.trim() || !form.email.trim()) {
-            toast.error("Please fill in your name, username, mobile/Viber number, and email.");
-            return;
-        }
-
-        const cleanUsername = form.username
-            .trim()
-            .toLowerCase()
-            .replace(/[^a-z0-9_-]/g, "-")
-            .replace(/^-+/, "");
-
-        if (cleanUsername.length < 2) {
-            toast.error("Username must be at least 2 letters or numbers.");
+        if (!form.name.trim() || !form.contact.trim() || !form.email.trim()) {
+            toast.error("Please fill in your name, mobile/Viber number, and email.");
             return;
         }
 
@@ -106,12 +114,23 @@ export default function CreateStore() {
                 uploadedLogoUrl = pub?.publicUrl || null;
             }
 
+            const baseSlug = slugifyStoreName(form.name);
+            const { data: slugClash } = await supabase
+                .from("stores")
+                .select("id")
+                .eq("username", baseSlug)
+                .maybeSingle();
+
+            const generatedUsername = slugClash
+                ? `${baseSlug.slice(0, 30)}-${Date.now().toString().slice(-4)}`
+                : baseSlug;
+
             const { data: created, error } = await supabase
                 .from("stores")
                 .insert({
                     user_id: authUser.id,
                     name: form.name.trim(),
-                    username: cleanUsername,
+                    username: generatedUsername,
                     business_type: form.businessType,
                     contact: form.contact.trim(),
                     email: form.email.trim(),
@@ -166,6 +185,14 @@ export default function CreateStore() {
         );
     }
 
+    if (existingStore) {
+        return (
+            <div className="min-h-[60vh] flex items-center justify-center text-sm text-slate-500">
+                Opening your seller profile...
+            </div>
+        );
+    }
+
     return (
         <div className="mx-4 sm:mx-6 my-10 mb-24">
             <form onSubmit={handleSubmit} className="max-w-3xl mx-auto space-y-6">
@@ -212,6 +239,7 @@ export default function CreateStore() {
                             </label>
                             <input
                                 name="name"
+                                autoComplete="name"
                                 dir="auto"
                                 required
                                 value={form.name}
@@ -222,32 +250,18 @@ export default function CreateStore() {
                         </div>
                         <div>
                             <label className="block text-xs font-semibold text-slate-700 mb-1">
-                                Public @username (your shop link) *
+                                Seller / Business Type (Optional)
                             </label>
-                            <input
-                                name="username"
-                                required
-                                value={form.username}
+                            <CustomSelect
+                                name="businessType"
+                                size="lg"
+                                ariaLabel="Seller or Business Type"
+                                value={form.businessType}
                                 onChange={onChange}
-                                placeholder="e.g. aishath-kitchen"
-                                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-emerald-600"
+                                options={BUSINESS_TYPES}
+                                className="w-full"
                             />
                         </div>
-                    </div>
-
-                    <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            Seller / Business Type (Optional)
-                        </label>
-                        <CustomSelect
-                            name="businessType"
-                            size="lg"
-                            ariaLabel="Seller or Business Type"
-                            value={form.businessType}
-                            onChange={onChange}
-                            options={BUSINESS_TYPES}
-                            className="w-full"
-                        />
                     </div>
 
                     <div className="grid sm:grid-cols-2 gap-4">
@@ -258,6 +272,7 @@ export default function CreateStore() {
                             <input
                                 name="contact"
                                 type="tel"
+                                autoComplete="tel"
                                 required
                                 value={form.contact}
                                 onChange={onChange}
@@ -272,6 +287,7 @@ export default function CreateStore() {
                             <input
                                 name="email"
                                 type="email"
+                                autoComplete="email"
                                 required
                                 value={form.email}
                                 onChange={onChange}
@@ -287,6 +303,7 @@ export default function CreateStore() {
                         </label>
                         <input
                             name="address"
+                            autoComplete="street-address"
                             dir="auto"
                             value={form.address}
                             onChange={onChange}

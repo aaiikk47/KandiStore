@@ -208,6 +208,8 @@ export default function BuyNowModal({ product, store, onClose }) {
                                 </label>
                                 <input
                                     type="text"
+                                    name="name"
+                                    autoComplete="name"
                                     required
                                     value={buyerName}
                                     onChange={(e) => setBuyerName(e.target.value)}
@@ -222,6 +224,8 @@ export default function BuyNowModal({ product, store, onClose }) {
                                 </label>
                                 <input
                                     type="tel"
+                                    name="tel"
+                                    autoComplete="tel"
                                     required
                                     value={buyerMobile}
                                     onChange={(e) => setBuyerMobile(e.target.value)}
@@ -230,7 +234,7 @@ export default function BuyNowModal({ product, store, onClose }) {
                                 />
                             </div>
 
-                            {store?.offersDelivery ? (
+                            {store?.offersDelivery && (
                                 <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
                                     <label className="flex items-start gap-3 cursor-pointer">
                                         <input
@@ -251,11 +255,6 @@ export default function BuyNowModal({ product, store, onClose }) {
                                             )}
                                         </div>
                                     </label>
-                                </div>
-                            ) : (
-                                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center gap-2">
-                                    <AppIcon name="shop" size={15} color="muted" />
-                                    <span>Pickup from seller in Kanditheemu</span>
                                 </div>
                             )}
 

@@ -290,7 +290,7 @@ export default function StoreAddProduct() {
                     disabled={submitting}
                     className="w-full sm:w-auto px-7 py-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white font-semibold text-sm transition-transform duration-150 disabled:opacity-60"
                 >
-                    {submitting ? "Publishing..." : "Publish Immediately & Generate Item Code"}
+                    {submitting ? "Publishing..." : "Publish"}
                 </button>
             </form>
         </div>

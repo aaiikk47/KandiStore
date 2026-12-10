@@ -143,36 +143,22 @@ export default function Dashboard() {
                 </div>
             </div>
 
-            {/* PWA Push Notification Setup Banner */}
-            <div className="bg-slate-950 text-white rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-lg bg-white/10 shrink-0">
-                        <AppIcon name="bell" size={20} color="white" />
-                    </div>
-                    <div>
-                        <p className="font-semibold text-sm">
-                            {notifStatus === "granted"
-                                ? "Mobile Push Notifications Active"
-                                : "Enable Instant Mobile Order Alerts"}
-                        </p>
-                        <p className="text-xs text-slate-300 mt-0.5">
-                            Add KandiStore to your phone&apos;s Home Screen and enable notifications
-                            so you never miss a Buy Now request.
-                        </p>
-                    </div>
+            {/* PWA Push Notification Info Banner */}
+            <div className="bg-slate-950 text-white rounded-xl p-5 flex items-start gap-3">
+                <div className="p-2 rounded-lg bg-white/10 shrink-0">
+                    <AppIcon name="bell" size={20} color="white" />
                 </div>
-                <button
-                    type="button"
-                    disabled={subscribing}
-                    onClick={enablePushNotifications}
-                    className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-semibold shrink-0 transition-transform duration-150 disabled:opacity-60"
-                >
-                    {subscribing
-                        ? "Activating..."
-                        : notifStatus === "granted"
-                        ? "Sync This Device"
-                        : "Enable Notifications"}
-                </button>
+                <div>
+                    <p className="font-semibold text-sm">
+                        {notifStatus === "granted"
+                            ? "Mobile Push Notifications Active"
+                            : "Get Instant Mobile Order Alerts"}
+                    </p>
+                    <p className="text-xs text-slate-300 mt-0.5">
+                        Add KandiStore to your phone&apos;s Home Screen and tap Enable Notifications
+                        above so you never miss a Buy Now request.
+                    </p>
+                </div>
             </div>
 
             {/* Summary Cards */}
