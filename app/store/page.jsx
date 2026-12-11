@@ -108,7 +108,7 @@ export default function Dashboard() {
             }
 
             setIsPushEnabled(true);
-            toast.success("Mobile push notifications enabled! You'll get alerts on Buy Now orders.");
+            toast.success("Mobile push notifications enabled! You'll get alerts on new orders.");
         } catch {
             toast.error("Could not enable push notifications on this browser.");
         } finally {
@@ -116,33 +116,27 @@ export default function Dashboard() {
         }
     };
 
+    const myTotalListingsEver = Math.max(
+        Number(store?.totalListingsEver || 0),
+        myProducts.length
+    );
+
     const cards = [
         { title: "Active Listings", value: activeListings, icon: "box", color: "emerald" },
         { title: "Sold Out / Closed", value: soldOutListings, icon: "out-of-stock", color: "rose" },
-        { title: "New Buy Now Orders", value: newRequestsCount, icon: "shopping-bag", color: "amber" },
-        { title: "My Total Listings", value: myProducts.length, icon: "list", color: "blue" },
+        { title: "New Orders", value: newRequestsCount, icon: "shopping-bag", color: "amber", highlight: newRequestsCount > 0 },
+        { title: "My Total Listings", value: myTotalListingsEver, icon: "list", color: "blue" },
     ];
 
     return (
         <div className="max-w-5xl space-y-6 pb-16">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h1 dir="auto" className="text-2xl font-bold tracking-tight text-slate-950">
-                        Welcome, {store?.name}
-                    </h1>
-                    <p className="text-sm text-slate-500 mt-0.5">
-                        Manage your listings, mark items sold out, and reply to Buy Now orders.
-                    </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2.5">
-                    <Link
-                        href="/store/add-product"
-                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white text-sm font-semibold transition-transform duration-150"
-                    >
-                        <AppIcon name="plus" size={16} color="white" />
-                        <span>Post Item or Announcement</span>
-                    </Link>
-                </div>
+            <div>
+                <h1 dir="auto" className="text-2xl font-bold tracking-tight text-slate-950">
+                    Welcome, {store?.name}
+                </h1>
+                <p className="text-sm text-slate-500 mt-0.5">
+                    Manage your listings, mark items sold out, and reply to orders.
+                </p>
             </div>
 
             {/* PWA Push Notification Alert Card — auto-hides once enabled */}
@@ -156,7 +150,7 @@ export default function Dashboard() {
                             <p className="font-semibold text-sm">Get Instant Mobile Order Alerts</p>
                             <p className="text-xs text-slate-300 mt-0.5">
                                 Add KandiStore to your phone&apos;s Home Screen and enable
-                                notifications so you never miss a Buy Now request.
+                                notifications so you never miss an order.
                             </p>
                         </div>
                     </div>
@@ -177,10 +171,19 @@ export default function Dashboard() {
                 {cards.map((card) => (
                     <div
                         key={card.title}
-                        className="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between"
+                        className={`rounded-xl p-4 flex items-center justify-between border ${
+                            card.highlight
+                                ? "bg-amber-50 border-amber-300"
+                                : "bg-white border-slate-200"
+                        }`}
                     >
                         <div>
-                            <p className="text-xs text-slate-500">{card.title}</p>
+                            <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                                <span>{card.title}</span>
+                                {card.highlight && (
+                                    <span className="size-2 rounded-full bg-amber-500 animate-pulse" />
+                                )}
+                            </p>
                             <p className="text-2xl font-bold text-slate-950 mt-1">{card.value}</p>
                         </div>
                         <div className="size-10 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-center">

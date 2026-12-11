@@ -188,7 +188,7 @@ export default function BuyNowModal({ product, store, onClose }) {
                             <span className="inline-block text-xs font-semibold px-2.5 py-0.5 rounded bg-slate-900 text-white mb-2">
                                 Code: {product.itemCode}
                             </span>
-                            <h2 className="text-xl font-bold text-slate-950">Quick Buy Now</h2>
+                            <h2 className="text-xl font-bold text-slate-950">Buy</h2>
                             <p dir="auto" className="text-sm text-slate-600 mt-1 line-clamp-2">
                                 {product.name} —{" "}
                                 <span className="font-semibold text-slate-900">
@@ -277,7 +277,7 @@ export default function BuyNowModal({ product, store, onClose }) {
                                 disabled={submitting}
                                 className="w-full py-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white font-semibold text-sm transition-transform duration-150 disabled:opacity-60"
                             >
-                                {submitting ? "Sending request..." : "Confirm Buy Now Request"}
+                                {submitting ? "Sending request..." : "Confirm Buy Request"}
                             </button>
                         </form>
                     </>

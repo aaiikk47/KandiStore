@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { assets } from "@/assets/assets";
 import { ISLAND_CATEGORIES } from "@/lib/kanditheemu";
 import { addProduct } from "@/lib/features/product/productSlice";
+import { incrementStoreTotalListings } from "@/lib/features/marketplace/marketplaceSlice";
 import { createClient } from "@/lib/supabase/client";
 import { mapProductFromDb } from "@/lib/supabase/mappers";
 import { compressImageForUpload } from "@/lib/imageCompress";
@@ -108,6 +109,7 @@ export default function StoreAddProduct() {
 
             const mapped = mapProductFromDb(inserted, new Map([[store.id, store]]));
             dispatch(addProduct(mapped));
+            dispatch(incrementStoreTotalListings(store.id));
 
             // Notify subscribers (all-listings subscribers + followers of this seller)
             fetch("/api/listings/notify", {
@@ -202,16 +204,38 @@ export default function StoreAddProduct() {
                         Upload Photos or Advertising Poster (up to 4)
                     </label>
                     <label className="flex flex-col items-center justify-center p-5 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer hover:border-emerald-500 transition-colors duration-150 bg-slate-50/50">
-                        <Image
-                            src={assets.upload_area}
-                            alt="Upload"
-                            width={60}
-                            height={40}
-                            className="opacity-80"
-                        />
-                        <span className="text-xs text-slate-600 mt-2">
-                            Tap to pick images or poster from your phone (max 5MB each)
-                        </span>
+                        {imagePreviews.length > 0 ? (
+                            <>
+                                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                                    {imagePreviews.map((src, i) => (
+                                        <Image
+                                            key={i}
+                                            src={src}
+                                            alt={`Uploaded preview ${i + 1}`}
+                                            width={88}
+                                            height={88}
+                                            className="size-20 sm:size-22 rounded-lg object-contain bg-white border border-slate-200 p-1"
+                                        />
+                                    ))}
+                                </div>
+                                <span className="text-xs text-slate-500 mt-3">
+                                    {imagePreviews.length} {imagePreviews.length === 1 ? "image" : "images"} selected — tap to change photos (max 4)
+                                </span>
+                            </>
+                        ) : (
+                            <>
+                                <Image
+                                    src={assets.upload_area}
+                                    alt="Upload"
+                                    width={60}
+                                    height={40}
+                                    className="opacity-80"
+                                />
+                                <span className="text-xs text-slate-600 mt-2">
+                                    Tap to pick images or poster from your phone (max 5MB each)
+                                </span>
+                            </>
+                        )}
                         <input
                             type="file"
                             accept="image/*"
@@ -220,20 +244,6 @@ export default function StoreAddProduct() {
                             hidden
                         />
                     </label>
-                    {imagePreviews.length > 0 && (
-                        <div className="flex gap-2.5 mt-3 overflow-x-auto">
-                            {imagePreviews.map((src, i) => (
-                                <Image
-                                    key={i}
-                                    src={src}
-                                    alt="Preview"
-                                    width={80}
-                                    height={80}
-                                    className="size-20 rounded-lg object-contain bg-slate-100 border border-slate-200 p-1"
-                                />
-                            ))}
-                        </div>
-                    )}
                 </div>
 
                 {/* Title (English or Dhivehi) */}

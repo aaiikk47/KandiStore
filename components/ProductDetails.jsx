@@ -189,7 +189,7 @@ const ProductDetails = ({ product }) => {
                             className="flex-1 min-w-[160px] py-3 px-6 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] disabled:bg-slate-300 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-transform duration-150"
                         >
                             <AppIcon name="shopping-bag" size={17} color="white" />
-                            <span>{product.inStock ? "Buy Now" : "Sold Out"}</span>
+                            <span>{product.inStock ? "Buy" : "Sold Out"}</span>
                         </button>
                     )}
 

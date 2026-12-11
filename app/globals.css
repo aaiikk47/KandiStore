@@ -300,3 +300,57 @@ html.dark img[src="/logo-website-256.png"] {
     border-radius: 0.5rem;
     padding: 2px;
 }
+
+/* Seller Hub Liquid-Notch Bottom Bar */
+@keyframes liquidIconPop {
+    0% {
+        transform: scale(0.72);
+        opacity: 0.4;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.liquid-nav-surface {
+    filter: drop-shadow(0 -4px 16px rgba(7, 33, 90, 0.07));
+}
+
+.liquid-nav-svg-fill {
+    fill: #ffffff;
+}
+
+.liquid-nav-svg-stroke {
+    stroke: #e2e8f0;
+}
+
+.liquid-nav-safe-fill {
+    background-color: #ffffff;
+}
+
+html.dark .liquid-nav-surface {
+    filter: drop-shadow(0 -6px 20px rgba(0, 0, 0, 0.45));
+}
+
+html.dark .liquid-nav-svg-fill {
+    fill: #0e172a;
+}
+
+html.dark .liquid-nav-svg-stroke {
+    stroke: #1e2d47;
+}
+
+html.dark .liquid-nav-safe-fill {
+    background-color: #0e172a;
+}
+
+html.dark .liquid-nav-circle {
+    background-color: #1d4ed8 !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 20px rgba(29, 78, 216, 0.4) !important;
+}
+
+html.dark .liquid-nav-label-active {
+    color: #60a5fa !important;
+}

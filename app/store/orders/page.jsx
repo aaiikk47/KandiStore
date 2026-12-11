@@ -53,10 +53,10 @@ export default function StoreOrders() {
         <div className="max-w-5xl pb-16 space-y-5">
             <div>
                 <h1 className="text-2xl font-bold tracking-tight text-slate-950">
-                    Buy Now Orders ({myRequests.length})
+                    Orders ({myRequests.length})
                 </h1>
                 <p className="text-sm text-slate-500">
-                    When a buyer taps Buy Now, their name, mobile number, and item code appear here.
+                    When a buyer taps Buy, their name, mobile number, and item code appear here.
                 </p>
             </div>
 
@@ -79,7 +79,7 @@ export default function StoreOrders() {
 
             {visibleRequests.length === 0 ? (
                 <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-slate-500">
-                    No Buy Now requests in this tab.
+                    No orders in this tab.
                 </div>
             ) : (
                 <div className="space-y-3">

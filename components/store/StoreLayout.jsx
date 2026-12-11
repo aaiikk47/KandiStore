@@ -1,16 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useSelector } from "react-redux";
+import { useRouter } from "next/navigation";
+import { useDispatch, useSelector } from "react-redux";
 import StoreNavbar from "./StoreNavbar";
 import StoreSidebar from "./StoreSidebar";
 import AppIcon from "@/components/AppIcon";
+import { createClient } from "@/lib/supabase/client";
+import {
+    setAuthUser,
+    setCurrentSellerStoreId,
+} from "@/lib/features/marketplace/marketplaceSlice";
 
 const StoreLayout = ({ children }) => {
+    const router = useRouter();
+    const dispatch = useDispatch();
     const stores = useSelector((state) => state.marketplace.stores);
     const currentSellerStoreId = useSelector((state) => state.marketplace.currentSellerStoreId);
     const authUser = useSelector((state) => state.marketplace.authUser);
     const authLoaded = useSelector((state) => state.marketplace.authLoaded);
+
+    const handleSignOut = async (redirectTo = "/") => {
+        const supabase = createClient();
+        await supabase.auth.signOut();
+        dispatch(setAuthUser(null));
+        dispatch(setCurrentSellerStoreId(null));
+        router.push(redirectTo);
+        router.refresh();
+    };
 
     if (!authLoaded) {
         return (
@@ -30,7 +47,7 @@ const StoreLayout = ({ children }) => {
                     <h1 className="text-xl font-bold text-slate-950">Sign In to Your Seller Hub</h1>
                     <p className="text-sm text-slate-600 mt-2">
                         Sign in with Google or email to manage your KandiStore listings, mark items
-                        sold out, and view Buy Now orders.
+                        sold out, and view orders.
                     </p>
                     <Link
                         href="/auth?next=/store"
@@ -65,11 +82,27 @@ const StoreLayout = ({ children }) => {
                     </p>
                     <Link
                         href="/create-store"
-                        className="bg-emerald-700 hover:bg-emerald-800 text-white inline-flex items-center justify-center gap-2 mt-6 px-6 py-2.5 rounded-lg text-sm font-semibold"
+                        className="bg-emerald-700 hover:bg-emerald-800 text-white inline-flex items-center justify-center gap-2 mt-6 px-6 py-2.5 rounded-lg text-sm font-semibold w-full"
                     >
                         <span>Create Free Seller Profile</span>
                         <AppIcon name="arrow-right" size={16} color="white" />
                     </Link>
+                    <div className="mt-3 flex items-center justify-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => handleSignOut("/auth?next=/create-store")}
+                            className="flex-1 py-2 px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold"
+                        >
+                            Switch Account
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => handleSignOut("/")}
+                            className="flex-1 py-2 px-3 rounded-lg border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs font-semibold"
+                        >
+                            Sign Out
+                        </button>
+                    </div>
                 </div>
             </div>
         );
@@ -107,7 +140,9 @@ const StoreLayout = ({ children }) => {
             <StoreNavbar storeInfo={storeInfo} />
             <div className="flex flex-col sm:flex-row flex-1 items-stretch sm:overflow-hidden">
                 <StoreSidebar storeInfo={storeInfo} />
-                <main className="flex-1 p-4 sm:p-8 sm:overflow-y-auto">{children}</main>
+                <main className="flex-1 p-4 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] sm:p-8 sm:pb-8 sm:overflow-y-auto">
+                    {children}
+                </main>
             </div>
         </div>
     );

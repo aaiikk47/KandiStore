@@ -8,7 +8,11 @@ import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import { assets } from "@/assets/assets";
 import { BUSINESS_TYPES } from "@/lib/kanditheemu";
-import { addStore } from "@/lib/features/marketplace/marketplaceSlice";
+import {
+    addStore,
+    setAuthUser,
+    setCurrentSellerStoreId,
+} from "@/lib/features/marketplace/marketplaceSlice";
 import { createClient } from "@/lib/supabase/client";
 import { mapStoreFromDb } from "@/lib/supabase/mappers";
 import AppIcon from "@/components/AppIcon";
@@ -33,6 +37,21 @@ export default function CreateStore() {
     const existingStore = authUser
         ? stores.find((s) => s.userId === authUser.id)
         : null;
+    const [switchingAccount, setSwitchingAccount] = useState(false);
+
+    const handleAccountSignOut = async (redirectTo = "/") => {
+        setSwitchingAccount(true);
+        try {
+            const supabase = createClient();
+            await supabase.auth.signOut();
+            dispatch(setAuthUser(null));
+            dispatch(setCurrentSellerStoreId(null));
+            router.push(redirectTo);
+            router.refresh();
+        } finally {
+            setSwitchingAccount(false);
+        }
+    };
 
     const [logoFile, setLogoFile] = useState(null);
     const [logoPreview, setLogoPreview] = useState(null);
@@ -208,6 +227,35 @@ export default function CreateStore() {
                         For Kanditheemu residents, home kitchens, local shops, restaurants, and
                         service providers. Fill this once and post anytime.
                     </p>
+                </div>
+
+                {/* Signed-in Account Strip with Switch Account / Sign Out */}
+                <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="min-w-0">
+                        <p className="text-[11px] font-medium text-slate-400">Signed in as</p>
+                        <p className="text-xs sm:text-sm font-semibold text-slate-900 truncate">
+                            {authUser?.email}
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                        <button
+                            type="button"
+                            disabled={switchingAccount}
+                            onClick={() => handleAccountSignOut("/auth?next=/create-store")}
+                            className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition-colors disabled:opacity-60"
+                        >
+                            Switch Account
+                        </button>
+                        <button
+                            type="button"
+                            disabled={switchingAccount}
+                            onClick={() => handleAccountSignOut("/")}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition-colors disabled:opacity-60"
+                        >
+                            <AppIcon name="logout" size={13} color="rose" />
+                            <span>Sign Out</span>
+                        </button>
+                    </div>
                 </div>
 
                 {/* Basic Identity */}

@@ -28,7 +28,7 @@ export async function GET() {
     return NextResponse.json({
         stores: (stores || []).map((s) => ({
             ...s,
-            listing_count: counts[s.id] || 0,
+            listing_count: Math.max(Number(s.total_listings_ever || 0), counts[s.id] || 0),
         })),
     });
 }

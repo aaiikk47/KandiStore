@@ -20,18 +20,32 @@ export default function Banner() {
 
     if (!isOpen || isStandalone) return null;
 
+    const handleBannerClick = (e) => {
+        if (typeof window !== "undefined" && window.location.pathname === "/") {
+            const el = document.getElementById("get-notified");
+            if (el) {
+                e.preventDefault();
+                el.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+        }
+    };
+
     return (
         <div className="w-full px-4 py-2 text-xs font-medium text-slate-100 bg-slate-950 border-b border-slate-800">
             <div className="flex items-center justify-between max-w-7xl mx-auto gap-2">
-                <div className="flex items-center gap-2 min-w-0">
+                <Link
+                    href="/#get-notified"
+                    onClick={handleBannerClick}
+                    className="flex items-center gap-2 min-w-0 flex-1 hover:text-white transition-colors"
+                >
                     <AppIcon name="bell" size={14} color="white" />
                     <p className="truncate">
                         <span className="sm:hidden">KandiStore — Add to Home Screen</span>
                         <span className="hidden sm:inline">
-                            KandiStore: Buy &amp; Sell — Add to Home Screen for instant Buy Now alerts.
+                            KandiStore: Buy &amp; Sell — Add to Home Screen for instant order alerts.
                         </span>
                     </p>
-                </div>
+                </Link>
                 <div className="flex items-center gap-3 shrink-0">
                     <Link
                         href="/create-store"

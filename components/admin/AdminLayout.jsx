@@ -104,7 +104,9 @@ const AdminLayout = ({ children }) => {
             <AdminNavbar adminEmail={status.email} />
             <div className="flex flex-col sm:flex-row flex-1 items-stretch sm:overflow-hidden">
                 <AdminSidebar />
-                <main className="flex-1 p-4 sm:p-8 sm:overflow-y-auto">{children}</main>
+                <main className="flex-1 p-4 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] sm:p-8 sm:pb-8 sm:overflow-y-auto">
+                    {children}
+                </main>
             </div>
         </div>
     );

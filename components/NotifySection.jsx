@@ -42,7 +42,7 @@ export default function NotifySection() {
         .slice(0, 4);
 
     return (
-        <section className="px-4 sm:px-6 my-14 max-w-7xl mx-auto">
+        <section id="get-notified" className="px-4 sm:px-6 my-14 max-w-7xl mx-auto scroll-mt-20">
             <div className="rounded-2xl border border-slate-200/90 bg-[#F6F9FF] p-5 sm:p-8 lg:p-10">
                 {/* Top Header */}
                 <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">

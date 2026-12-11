@@ -71,6 +71,9 @@ function AuthContent() {
                 provider: "google",
                 options: {
                     redirectTo: `${origin}/auth/callback${nextQuery}`,
+                    queryParams: {
+                        prompt: "select_account",
+                    },
                 },
             });
             if (error) {
