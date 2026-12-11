@@ -2,7 +2,6 @@ import { cache } from "react";
 import ProductPageClient from "@/components/ProductPageClient";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { mapProductFromDb } from "@/lib/supabase/mappers";
-import { productDummyData } from "@/assets/assets";
 import { formatPriceMVR } from "@/lib/kanditheemu";
 
 const getProductForMetadata = cache(async function getProductForMetadata(productId) {
@@ -22,11 +21,11 @@ const getProductForMetadata = cache(async function getProductForMetadata(product
                 return mapProductFromDb(data);
             }
         } catch {
-            // Fall through to demo lookup
+            // Fall through
         }
     }
 
-    return productDummyData.find((p) => p.id === productId) || null;
+    return null;
 });
 
 export async function generateMetadata({ params }) {

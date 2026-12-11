@@ -25,23 +25,21 @@ export default function SupabaseDataSync() {
                     supabase.from("products").select("*").order("created_at", { ascending: false }),
                 ]);
 
-                if (Array.isArray(storeRows) && storeRows.length > 0) {
-                    const mappedStores = storeRows.map(mapStoreFromDb);
-                    dispatch(setStores(mappedStores));
+                const mappedStores = Array.isArray(storeRows)
+                    ? storeRows.map(mapStoreFromDb)
+                    : [];
+                dispatch(setStores(mappedStores));
 
-                    const storeMap = new Map(mappedStores.map((s) => [s.id, s]));
-                    const mappedProducts = (productRows || []).map((p) =>
-                        mapProductFromDb(p, storeMap)
-                    );
-                    dispatch(setProduct(mappedProducts));
+                const storeMap = new Map(mappedStores.map((s) => [s.id, s]));
+                const mappedProducts = Array.isArray(productRows)
+                    ? productRows.map((p) => mapProductFromDb(p, storeMap))
+                    : [];
+                dispatch(setProduct(mappedProducts));
 
-                    if (user) {
-                        const myStore = mappedStores.find((s) => s.userId === user.id);
-                        dispatch(setCurrentSellerStoreId(myStore ? myStore.id : null));
-                    } else {
-                        dispatch(setCurrentSellerStoreId(null));
-                    }
-                } else if (user) {
+                if (user) {
+                    const myStore = mappedStores.find((s) => s.userId === user.id);
+                    dispatch(setCurrentSellerStoreId(myStore ? myStore.id : null));
+                } else {
                     dispatch(setCurrentSellerStoreId(null));
                 }
 
