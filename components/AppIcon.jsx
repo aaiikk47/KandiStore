@@ -42,6 +42,7 @@ export default function AppIcon({
             alt={alt}
             width={size}
             height={size}
+            data-icon-color={color}
             style={{ width: size, height: size }}
             className={`inline-block shrink-0 select-none ${className}`}
             loading="lazy"
