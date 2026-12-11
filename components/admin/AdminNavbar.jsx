@@ -7,7 +7,7 @@ const AdminNavbar = ({ adminEmail }) => {
     const handleSignOut = async () => {
         const supabase = createClient();
         await supabase.auth.signOut();
-        window.location.href = "/auth?next=/admin/stores";
+        window.location.href = "/auth?next=/admin";
     };
 
     return (

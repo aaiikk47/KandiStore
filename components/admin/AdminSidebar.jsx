@@ -8,9 +8,9 @@ const AdminSidebar = () => {
     const pathname = usePathname();
 
     const sidebarLinks = [
+        { name: "Overview", href: "/admin", icon: "dashboard" },
         { name: "All Sellers", href: "/admin/stores", icon: "shop" },
         { name: "Master Admins", href: "/admin/admins", icon: "shield" },
-        { name: "Overview", href: "/admin", icon: "dashboard" },
     ];
 
     return (

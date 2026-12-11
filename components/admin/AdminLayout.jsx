@@ -73,7 +73,7 @@ const AdminLayout = ({ children }) => {
                     <div className="mt-6 flex flex-col gap-2.5">
                         {!status.signedIn ? (
                             <Link
-                                href="/auth?next=/admin/stores"
+                                href="/auth?next=/admin"
                                 className="w-full py-2.5 px-5 rounded-lg bg-slate-950 hover:bg-slate-800 text-white text-sm font-semibold"
                             >
                                 Sign In with Authorized Gmail

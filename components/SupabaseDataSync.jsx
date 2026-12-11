@@ -57,16 +57,31 @@ export default function SupabaseDataSync() {
             }
         }
 
-        supabase.auth.getUser().then(({ data }) => {
-            const user = data?.user
+        // Restore session immediately from cookie so sellers stay signed in across deploys & PWA relaunches
+        supabase.auth.getSession().then(({ data }) => {
+            const sessionUser = data?.session?.user
                 ? {
-                      id: data.user.id,
-                      email: data.user.email,
-                      emailConfirmedAt: data.user.email_confirmed_at,
+                      id: data.session.user.id,
+                      email: data.session.user.email,
+                      emailConfirmedAt: data.session.user.email_confirmed_at,
                   }
                 : null;
-            dispatch(setAuthUser(user));
-            hydrateMarketplace(user);
+            if (sessionUser) {
+                dispatch(setAuthUser(sessionUser));
+                hydrateMarketplace(sessionUser);
+            } else {
+                supabase.auth.getUser().then(({ data: userData }) => {
+                    const user = userData?.user
+                        ? {
+                              id: userData.user.id,
+                              email: userData.user.email,
+                              emailConfirmedAt: userData.user.email_confirmed_at,
+                          }
+                        : null;
+                    dispatch(setAuthUser(user));
+                    hydrateMarketplace(user);
+                });
+            }
         });
 
         const {

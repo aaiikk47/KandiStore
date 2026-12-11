@@ -35,9 +35,11 @@ export async function middleware(request) {
 
     const {
         data: { user },
+        error: authError,
     } = await supabase.auth.getUser();
 
     // Maintain a strict backend-only HttpOnly host-only session cookie for kandistore.atolldesk.com
+    // Never clear it on transient network errors so sellers stay signed in across deploys.
     const hasSessionMarker = Boolean(request.cookies.get(KANDISTORE_SESSION_COOKIE_NAME)?.value);
     if (user && !hasSessionMarker) {
         supabaseResponse.cookies.set(
@@ -45,7 +47,7 @@ export async function middleware(request) {
             user.id,
             buildHostOnlyCookieOptions({}, { httpOnly: true })
         );
-    } else if (!user && hasSessionMarker) {
+    } else if (!user && !authError && hasSessionMarker) {
         supabaseResponse.cookies.set(
             KANDISTORE_SESSION_COOKIE_NAME,
             "",
