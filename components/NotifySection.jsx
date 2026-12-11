@@ -47,11 +47,7 @@ export default function NotifySection() {
                 {/* Top Header */}
                 <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                     <div className="max-w-2xl">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold tracking-wide uppercase">
-                            <BellRing className="size-3.5" />
-                            <span>Instant Mobile Alerts · No Login Needed</span>
-                        </span>
-                        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 mt-3">
+                        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950">
                             Be the first to get notified on new listings
                         </h2>
                         <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
