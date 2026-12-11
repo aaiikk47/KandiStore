@@ -110,6 +110,10 @@ html.dark .from-\[\#F6F9FF\] {
     --tw-gradient-from: #0b1323 !important;
 }
 
+html.dark .from-white {
+    --tw-gradient-from: #070d19 !important;
+}
+
 /* High-contrast Text */
 html.dark .text-slate-950,
 html.dark .text-slate-900 {
