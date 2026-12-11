@@ -2,6 +2,7 @@
 import { useRef } from 'react'
 import { Provider } from 'react-redux'
 import { makeStore } from '../lib/store'
+import { CustomerAlertsProvider } from '@/components/CustomerAlertsContext'
 
 export default function StoreProvider({ children }) {
   const storeRef = useRef(undefined)
@@ -10,5 +11,9 @@ export default function StoreProvider({ children }) {
     storeRef.current = makeStore()
   }
 
-  return <Provider store={storeRef.current}>{children}</Provider>
+  return (
+    <Provider store={storeRef.current}>
+      <CustomerAlertsProvider>{children}</CustomerAlertsProvider>
+    </Provider>
+  )
 }

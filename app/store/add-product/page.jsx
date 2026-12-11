@@ -108,6 +108,17 @@ export default function StoreAddProduct() {
 
             const mapped = mapProductFromDb(inserted, new Map([[store.id, store]]));
             dispatch(addProduct(mapped));
+
+            // Notify subscribers (all-listings subscribers + followers of this seller)
+            fetch("/api/listings/notify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ productId: inserted.id }),
+                keepalive: true,
+            }).catch(() => {
+                // Non-blocking: listing is already published
+            });
+
             toast.success(`Published! Public Item Code: ${mapped.itemCode}`);
             router.push("/store/manage-product");
         } catch (err) {

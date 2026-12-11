@@ -3,6 +3,7 @@
 import Hero from "@/components/Hero";
 import AnnouncementsStrip from "@/components/AnnouncementsStrip";
 import LatestProducts from "@/components/LatestProducts";
+import NotifySection from "@/components/NotifySection";
 import OurSpecs from "@/components/OurSpec";
 
 export default function Home() {
@@ -11,6 +12,7 @@ export default function Home() {
             <Hero />
             <AnnouncementsStrip />
             <LatestProducts />
+            <NotifySection />
             <OurSpecs />
         </div>
     );

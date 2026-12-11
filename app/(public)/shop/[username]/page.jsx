@@ -3,6 +3,8 @@
 import ProductCard from "@/components/ProductCard";
 import AppIcon from "@/components/AppIcon";
 import SellerReviews from "@/components/SellerReviews";
+import SellerFollowActions from "@/components/SellerFollowActions";
+import { Users } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useSelector } from "react-redux";
 import Image from "next/image";
@@ -47,6 +49,7 @@ export default function StoreShop() {
 
     const storeProducts = products.filter((p) => p.storeId === storeInfo.id && !p.isHidden);
     const biz = getBusinessTypeMeta(storeInfo.businessType);
+    const followerCount = Number(storeInfo.followerCount || 0);
 
     return (
         <div className="min-h-[70vh] mx-4 sm:mx-6 my-8">
@@ -77,6 +80,12 @@ export default function StoreShop() {
                         )}
 
                         <div className="flex flex-wrap justify-center md:justify-start gap-4 mt-4 text-xs sm:text-sm text-slate-600">
+                            <span className="flex items-center gap-1.5 font-semibold text-slate-900">
+                                <Users className="size-4 text-emerald-700" />
+                                <span>
+                                    {followerCount} {followerCount === 1 ? "Follower" : "Followers"}
+                                </span>
+                            </span>
                             <span className="flex items-center gap-1.5">
                                 <AppIcon name="location" size={15} color="muted" />
                                 <span>{storeInfo.address || "Kanditheemu"}</span>
@@ -93,8 +102,9 @@ export default function StoreShop() {
                             )}
                         </div>
 
-                        {/* Contact Actions */}
-                        <div className="mt-5 flex flex-wrap justify-center md:justify-start gap-2.5">
+                        {/* Follow, Alerts & Contact Actions */}
+                        <div className="mt-5 flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+                            <SellerFollowActions store={storeInfo} />
                             {storeInfo.contact && (
                                 <>
                                     <a

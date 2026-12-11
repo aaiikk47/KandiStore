@@ -7,6 +7,7 @@ import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import BuyNowModal from "./BuyNowModal";
 import AppIcon from "./AppIcon";
+import SellerFollowActions from "./SellerFollowActions";
 import {
     formatPriceMVR,
     getBusinessTypeMeta,
@@ -247,9 +248,17 @@ const ProductDetails = ({ product }) => {
                                     >
                                         {store.name}
                                     </p>
-                                    <span className={`text-[11px] font-medium px-2 py-0.5 rounded ${biz.badgeClass}`}>
-                                        {biz.label}
-                                    </span>
+                                    <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                                        <span className={`text-[11px] font-medium px-2 py-0.5 rounded ${biz.badgeClass}`}>
+                                            {biz.label}
+                                        </span>
+                                        <span className="text-[11px] text-slate-500">
+                                            {Number(store.followerCount || 0)}{" "}
+                                            {Number(store.followerCount || 0) === 1
+                                                ? "follower"
+                                                : "followers"}
+                                        </span>
+                                    </div>
                                 </div>
                             </Link>
                             <Link
@@ -259,6 +268,14 @@ const ProductDetails = ({ product }) => {
                                 <span>Profile</span>
                                 <AppIcon name="arrow-right" size={13} color="emerald" />
                             </Link>
+                        </div>
+
+                        {/* Follow & Notification Ringer Bar */}
+                        <div className="pt-2.5 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-xs text-slate-600">
+                                Follow &amp; get notified on new listings from this seller
+                            </p>
+                            <SellerFollowActions store={store} compact />
                         </div>
 
                         <div className="pt-2.5 border-t border-slate-200/80 grid sm:grid-cols-2 gap-3 text-xs text-slate-600">
