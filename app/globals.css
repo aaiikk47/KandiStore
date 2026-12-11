@@ -1,7 +1,16 @@
 @import "tailwindcss";
 
+@font-face {
+    font-family: "Faruma";
+    src: url("/fonts/Faruma_Regular.ttf") format("truetype");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0780-07BF, U+200C-200D, U+060C, U+061B, U+061F;
+}
+
 @theme inline {
-    --font-sans: "Outfit", "Noto Sans Thaana", system-ui, -apple-system, sans-serif;
+    --font-sans: "Outfit", "Faruma", "Noto Sans Thaana", system-ui, -apple-system, sans-serif;
     --color-emerald-50: #eef5fc;
     --color-emerald-100: #d9e9f8;
     --color-emerald-200: #b3d2f0;
