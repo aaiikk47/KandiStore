@@ -1,19 +1,44 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSelector } from "react-redux";
 import AppIcon from "@/components/AppIcon";
+import { createClient } from "@/lib/supabase/client";
 import { formatPriceMVR, formatTimeAgo, getBusinessTypeMeta } from "@/lib/kanditheemu";
 
 export default function AdminDashboard() {
     const stores = useSelector((state) => state.marketplace.stores);
     const products = useSelector((state) => state.product.list);
     const buyNowRequests = useSelector((state) => state.marketplace.buyNowRequests);
+    const [globalTotalListings, setGlobalTotalListings] = useState(null);
+
+    useEffect(() => {
+        let cancelled = false;
+        const supabase = createClient();
+        supabase
+            .from("site_metrics")
+            .select("total_listings_ever")
+            .eq("id", "global")
+            .maybeSingle()
+            .then(({ data }) => {
+                if (!cancelled && data && typeof data.total_listings_ever === "number") {
+                    setGlobalTotalListings(data.total_listings_ever);
+                }
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [products.length]);
 
     const activeSellers = stores.filter((s) => !s.isBanned);
     const bannedSellers = stores.filter((s) => s.isBanned);
     const activeListings = products.filter((p) => !p.isHidden && p.inStock);
+    const totalListingsEver =
+        globalTotalListings !== null
+            ? Math.max(globalTotalListings, products.length)
+            : products.length;
 
     const stats = [
         {
@@ -24,7 +49,7 @@ export default function AdminDashboard() {
         },
         {
             title: "Total Listings",
-            value: products.length,
+            value: totalListingsEver,
             icon: "box",
             color: "blue",
         },

@@ -120,7 +120,7 @@ export default function Dashboard() {
         { title: "Active Listings", value: activeListings, icon: "box", color: "emerald" },
         { title: "Sold Out / Closed", value: soldOutListings, icon: "out-of-stock", color: "rose" },
         { title: "New Buy Now Orders", value: newRequestsCount, icon: "shopping-bag", color: "amber" },
-        { title: "Total Requests", value: myRequests.length, icon: "check", color: "blue" },
+        { title: "My Total Listings", value: myProducts.length, icon: "list", color: "blue" },
     ];
 
     return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useDispatch, useSelector } from "react-redux";
@@ -74,15 +75,28 @@ export default function StoreManageProducts() {
         );
     };
 
-    const handleDelete = async (product) => {
-        const supabase = createClient();
-        const { error } = await supabase.from("products").delete().eq("id", product.id);
-        if (error) {
-            toast.error(error.message);
-            return;
+    const [productToDelete, setProductToDelete] = useState(null);
+    const [deleting, setDeleting] = useState(false);
+
+    const handleConfirmDelete = async () => {
+        if (!productToDelete || deleting) return;
+        setDeleting(true);
+        try {
+            const supabase = createClient();
+            const { error } = await supabase
+                .from("products")
+                .delete()
+                .eq("id", productToDelete.id);
+            if (error) {
+                toast.error(error.message);
+                return;
+            }
+            dispatch(deleteProduct(productToDelete.id));
+            toast.success(`Removed ${productToDelete.itemCode}`);
+            setProductToDelete(null);
+        } finally {
+            setDeleting(false);
         }
-        dispatch(deleteProduct(product.id));
-        toast.success(`Removed ${product.itemCode}`);
     };
 
     return (
@@ -124,7 +138,7 @@ export default function StoreManageProducts() {
                         >
                             <button
                                 type="button"
-                                onClick={() => handleDelete(product)}
+                                onClick={() => setProductToDelete(product)}
                                 aria-label={`Remove ${product.name}`}
                                 className="absolute top-3 right-3 p-2 rounded-lg hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors duration-150"
                                 title="Remove listing"
@@ -236,6 +250,55 @@ export default function StoreManageProducts() {
                             </div>
                         </div>
                     ))}
+                </div>
+            )}
+
+            {/* Delete Confirmation Modal */}
+            {productToDelete && (
+                <div
+                    className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+                    onClick={() => !deleting && setProductToDelete(null)}
+                >
+                    <div
+                        className="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-6 shadow-xl space-y-4"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="flex items-start gap-3">
+                            <div className="size-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
+                                <AppIcon name="trash" size={18} color="rose" />
+                            </div>
+                            <div>
+                                <h2 className="text-base font-bold text-slate-950">
+                                    Delete Listing?
+                                </h2>
+                                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                                    Are you sure you want to delete{" "}
+                                    <strong className="text-slate-800" dir="auto">
+                                        {productToDelete.name}
+                                    </strong>{" "}
+                                    ({productToDelete.itemCode})? This cannot be undone.
+                                </p>
+                            </div>
+                        </div>
+                        <div className="flex items-center justify-end gap-2 pt-2">
+                            <button
+                                type="button"
+                                disabled={deleting}
+                                onClick={() => setProductToDelete(null)}
+                                className="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold disabled:opacity-60"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                disabled={deleting}
+                                onClick={handleConfirmDelete}
+                                className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold disabled:opacity-60"
+                            >
+                                {deleting ? "Deleting..." : "Yes, Delete"}
+                            </button>
+                        </div>
+                    </div>
                 </div>
             )}
         </div>
