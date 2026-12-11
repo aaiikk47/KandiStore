@@ -520,41 +520,6 @@ export default function SellerProfilePage() {
                     </div>
                 </div>
 
-                {/* Notifications On / Off Toggle (right after Banking Details) */}
-                <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 flex items-center justify-between gap-4">
-                    <div className="flex items-start gap-3">
-                        <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200/70 shrink-0">
-                            <AppIcon name="bell" size={18} color="emerald" />
-                        </div>
-                        <div>
-                            <h2 className="font-semibold text-slate-900 text-sm sm:text-base">
-                                Notifications
-                            </h2>
-                            <p className="text-xs text-slate-500 mt-0.5">
-                                {pushEnabled
-                                    ? "On — You receive instant mobile order alerts on this device."
-                                    : "Off — Turn on to receive instant mobile order alerts."}
-                            </p>
-                        </div>
-                    </div>
-                    <button
-                        type="button"
-                        role="switch"
-                        aria-checked={pushEnabled}
-                        disabled={pushBusy}
-                        onClick={handleToggleNotifications}
-                        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 disabled:opacity-60 ${
-                            pushEnabled ? "bg-emerald-700" : "bg-slate-300"
-                        }`}
-                    >
-                        <span
-                            className={`inline-block size-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
-                                pushEnabled ? "translate-x-6" : "translate-x-1"
-                            }`}
-                        />
-                    </button>
-                </div>
-
                 {/* Delivery Option */}
                 <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
                     <h2 className="font-semibold text-slate-900 flex items-center gap-2">
@@ -590,6 +555,41 @@ export default function SellerProfilePage() {
                     )}
                 </div>
             </form>
+
+            {/* Notifications On / Off Toggle (just above Account) */}
+            <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 flex items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                    <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200/70 shrink-0">
+                        <AppIcon name="bell" size={18} color="emerald" />
+                    </div>
+                    <div>
+                        <h2 className="font-semibold text-slate-900 text-sm sm:text-base">
+                            Notifications
+                        </h2>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                            {pushEnabled
+                                ? "On — You receive instant mobile order alerts on this device."
+                                : "Off — Turn on to receive instant mobile order alerts."}
+                        </p>
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    role="switch"
+                    aria-checked={pushEnabled}
+                    disabled={pushBusy}
+                    onClick={handleToggleNotifications}
+                    className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 disabled:opacity-60 ${
+                        pushEnabled ? "bg-emerald-700" : "bg-slate-300"
+                    }`}
+                >
+                    <span
+                        className={`inline-block size-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                            pushEnabled ? "translate-x-6" : "translate-x-1"
+                        }`}
+                    />
+                </button>
+            </div>
 
             {/* Sign Out Section (before Delete Seller Profile) */}
             <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
