@@ -10,7 +10,7 @@ import {
     Check,
     CheckCircle2,
     Smartphone,
-    Sparkles,
+    ShoppingBag,
     Store,
     UserPlus,
     UserCheck,
@@ -165,7 +165,7 @@ export default function NotifySection() {
                                     <div>
                                         <div className="flex items-center justify-between gap-2">
                                             <div className="flex items-center gap-2">
-                                                <Sparkles className="size-4 text-emerald-700" />
+                                                <ShoppingBag className="size-4 text-emerald-700" />
                                                 <h4 className="text-sm font-semibold text-slate-950">
                                                     All New Listings
                                                 </h4>
