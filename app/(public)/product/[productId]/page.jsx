@@ -36,7 +36,7 @@ export async function generateMetadata({ params }) {
     if (!product) {
         return {
             title: "Listing — KandiStore",
-            description: "Buy & Sell. on KandiStore.",
+            description: "Buy & Sell on KandiStore.",
         };
     }
 
@@ -48,7 +48,7 @@ export async function generateMetadata({ params }) {
     const title = `${product.name} (${product.itemCode}) — ${priceLabel} | KandiStore`;
     const desc = product.description
         ? `${priceLabel} · Code: ${product.itemCode} · ${product.description.slice(0, 140)}`
-        : `${priceLabel} · Code: ${product.itemCode} · Buy & Sell. on KandiStore.`;
+        : `${priceLabel} · Code: ${product.itemCode} · Buy & Sell on KandiStore.`;
 
     const firstImg = product.images?.[0];
     const imageUrl = typeof firstImg === "string" ? firstImg : firstImg?.src;
@@ -60,7 +60,7 @@ export async function generateMetadata({ params }) {
             title,
             description: desc,
             type: "website",
-            siteName: "KandiStore — Buy & Sell.",
+            siteName: "KandiStore — Buy & Sell",
             ...(imageUrl ? { images: [{ url: imageUrl, alt: product.name }] } : {}),
         },
         twitter: {

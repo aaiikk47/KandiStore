@@ -5,9 +5,9 @@ import SupabaseDataSync from "@/components/SupabaseDataSync";
 import "./globals.css";
 
 export const metadata = {
-    title: "KandiStore — Buy & Sell.",
+    title: "KandiStore — Buy & Sell",
     description:
-        "Buy & Sell. Search by name or item code — free for Kanditheemu residents, home kitchens, shops, and restaurants.",
+        "Buy & Sell — search by name or item code. Free for Kanditheemu residents, home kitchens, shops, and restaurants.",
     manifest: "/manifest.json",
     icons: {
         icon: [

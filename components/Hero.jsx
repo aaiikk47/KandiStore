@@ -29,7 +29,7 @@ const Hero = () => {
                 {/* Main Centerpiece */}
                 <div className="flex flex-col items-center text-center max-w-2xl mx-auto my-auto py-6 sm:py-10">
                     <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
-                        KandiStore · Buy &amp; Sell.
+                        KandiStore · Buy &amp; Sell
                     </p>
 
                     <h1 className="mt-4 sm:mt-5 text-[2.15rem] sm:text-5xl lg:text-[3.5rem] font-semibold tracking-tight text-slate-950 leading-[1.08]">

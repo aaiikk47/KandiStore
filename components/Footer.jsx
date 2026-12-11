@@ -18,7 +18,7 @@ const Footer = () => {
                                 Kandi<span className="text-emerald-600">Store</span>
                             </span>
                             <span className="text-xs font-medium text-emerald-700 mt-0.5 block">
-                                Buy &amp; Sell.
+                                Buy &amp; Sell
                             </span>
                         </div>
                     </Link>
@@ -48,7 +48,7 @@ const Footer = () => {
                 </div>
             </div>
             <p className="max-w-7xl mx-auto py-4 text-xs text-slate-400 border-t border-slate-100">
-                KandiStore — Buy &amp; Sell. Free Community Platform for Sh. Kanditheemu, Maldives.
+                KandiStore — Buy &amp; Sell · Free Community Platform for Sh. Kanditheemu, Maldives.
             </p>
         </footer>
     );

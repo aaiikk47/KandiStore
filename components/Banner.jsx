@@ -28,7 +28,7 @@ export default function Banner() {
                     <p className="truncate">
                         <span className="sm:hidden">KandiStore — Add to Home Screen</span>
                         <span className="hidden sm:inline">
-                            KandiStore: Buy &amp; Sell. — Add to Home Screen for instant Buy Now alerts.
+                            KandiStore: Buy &amp; Sell — Add to Home Screen for instant Buy Now alerts.
                         </span>
                     </p>
                 </div>
