@@ -1,7 +1,7 @@
 {
-    "name": "KandiStore — Buy & Sell Kanditheemu",
+    "name": "KandiStore — Buy & Sell.",
     "short_name": "KandiStore",
-    "description": "Buy & Sell Kanditheemu. Free island marketplace for items, shops, restaurants, and announcements.",
+    "description": "Buy & Sell. Free Kanditheemu island marketplace for items, shops, restaurants, and announcements.",
     "start_url": "/?source=pwa",
     "display": "standalone",
     "background_color": "#ffffff",

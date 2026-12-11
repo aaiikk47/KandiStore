@@ -203,7 +203,7 @@ function AuthContent() {
                             : "Login to KandiStore"}
                     </h1>
                     <p className="text-xs text-slate-500 mt-1">
-                        Buy &amp; Sell Kanditheemu · Free seller accounts
+                        Buy &amp; Sell. · Free seller accounts
                     </p>
                 </div>
 

@@ -120,9 +120,19 @@ export default function StoreManageProducts() {
                     {myProducts.map((product) => (
                         <div
                             key={product.id}
-                            className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                            className="relative bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                         >
-                            <div className="flex items-center gap-3.5">
+                            <button
+                                type="button"
+                                onClick={() => handleDelete(product)}
+                                aria-label={`Remove ${product.name}`}
+                                className="absolute top-3 right-3 p-2 rounded-lg hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors duration-150"
+                                title="Remove listing"
+                            >
+                                <AppIcon name="trash" size={15} color="rose" />
+                            </button>
+
+                            <div className="flex items-center gap-3.5 pr-9 sm:pr-0">
                                 {product.images?.[0] ? (
                                     <Image
                                         src={product.images[0]}
@@ -185,7 +195,7 @@ export default function StoreManageProducts() {
                                 </div>
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-2 shrink-0">
+                            <div className="flex flex-wrap items-center gap-2 shrink-0 sm:pr-9">
                                 <button
                                     type="button"
                                     onClick={() => handleToggleStock(product)}
@@ -222,15 +232,6 @@ export default function StoreManageProducts() {
                                 >
                                     <AppIcon name="share" size={13} color="purple" />
                                     <span>Share Viber</span>
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={() => handleDelete(product)}
-                                    className="p-2 rounded-lg hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors duration-150"
-                                    title="Remove listing"
-                                >
-                                    <AppIcon name="trash" size={15} color="rose" />
                                 </button>
                             </div>
                         </div>

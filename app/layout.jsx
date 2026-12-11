@@ -5,9 +5,9 @@ import SupabaseDataSync from "@/components/SupabaseDataSync";
 import "./globals.css";
 
 export const metadata = {
-    title: "KandiStore — Buy & Sell Kanditheemu",
+    title: "KandiStore — Buy & Sell.",
     description:
-        "Buy & Sell Kanditheemu. Search by name, Dhivehi, or Item Code (KND-101) — free for residents, home kitchens, shops, and restaurants.",
+        "Buy & Sell. Search by name or item code — free for Kanditheemu residents, home kitchens, shops, and restaurants.",
     manifest: "/manifest.json",
     icons: {
         icon: [
@@ -43,7 +43,7 @@ export default function RootLayout({ children }) {
             <head>
                 <script
                     dangerouslySetInnerHTML={{
-                        __html: `(function(){try{var t=localStorage.getItem('kandistore_theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}})();`,
+                        __html: `(function(){try{if(localStorage.getItem('kandistore_theme')==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`,
                     }}
                 />
                 <link rel="preconnect" href="https://fonts.googleapis.com" />

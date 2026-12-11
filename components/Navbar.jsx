@@ -58,7 +58,7 @@ const Navbar = () => {
                             <p className="text-[17px] font-semibold tracking-tight text-slate-950">
                                 Kandi<span className="text-emerald-600">Store</span>
                             </p>
-                            <p className="text-[11px] text-slate-500 -mt-0.5">Buy &amp; Sell Kanditheemu</p>
+                            <p className="text-[11px] text-slate-500 -mt-0.5">Buy &amp; Sell.</p>
                         </div>
                     </Link>
 
@@ -124,7 +124,7 @@ const Navbar = () => {
                             <span>Post Free</span>
                         </Link>
 
-                        <ThemeToggle className="hidden sm:inline-flex" />
+                        <ThemeToggle />
 
                         {/* Mobile Menu Toggle */}
                         <button
@@ -209,10 +209,6 @@ const Navbar = () => {
                                 <span>Sign Out</span>
                             </button>
                         )}
-                        <ThemeToggle
-                            showLabel
-                            className="col-span-2 justify-start bg-slate-50 border-0"
-                        />
                     </div>
                 )}
             </div>

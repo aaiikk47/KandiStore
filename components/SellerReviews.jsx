@@ -7,7 +7,13 @@ import { createClient } from "@/lib/supabase/client";
 import { formatTimeAgo } from "@/lib/kanditheemu";
 import AppIcon from "@/components/AppIcon";
 
-export default function SellerReviews({ storeId, storeName, storeUserId, productId = null }) {
+export default function SellerReviews({
+    storeId,
+    storeName,
+    storeUserId,
+    productId = null,
+    manageOnly = false,
+}) {
     const authUser = useSelector((state) => state.marketplace.authUser);
 
     const [reviews, setReviews] = useState([]);
@@ -17,6 +23,7 @@ export default function SellerReviews({ storeId, storeName, storeUserId, product
     const [reviewerName, setReviewerName] = useState("");
     const [comment, setComment] = useState("");
     const [submitting, setSubmitting] = useState(false);
+    const [deletingId, setDeletingId] = useState(null);
 
     const isUuid =
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(storeId || "");
@@ -107,6 +114,27 @@ export default function SellerReviews({ storeId, storeName, storeUserId, product
         }
     };
 
+    const handleDeleteReview = async (reviewId) => {
+        if (!reviewId || deletingId) return;
+        setDeletingId(reviewId);
+        try {
+            const supabase = createClient();
+            const { error } = await supabase
+                .from("seller_reviews")
+                .delete()
+                .eq("id", reviewId);
+
+            if (error) {
+                toast.error(error.message);
+                return;
+            }
+            setReviews((prev) => prev.filter((r) => r.id !== reviewId));
+            toast.success("Review deleted.");
+        } finally {
+            setDeletingId(null);
+        }
+    };
+
     const activeStars = hoverRating || rating;
 
     return (
@@ -132,9 +160,10 @@ export default function SellerReviews({ storeId, storeName, storeUserId, product
                 )}
             </div>
 
-            <div className="grid lg:grid-cols-12 gap-6 items-start">
+            <div className={manageOnly ? "space-y-3" : "grid lg:grid-cols-12 gap-6 items-start"}>
                 {/* Leave a Review Form */}
-                <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5">
+                {!manageOnly && (
+                    <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5">
                     <h3 className="font-semibold text-slate-900 text-sm mb-3">
                         Rate {storeName}
                     </h3>
@@ -216,10 +245,11 @@ export default function SellerReviews({ storeId, storeName, storeUserId, product
                             </button>
                         </form>
                     )}
-                </div>
+                    </div>
+                )}
 
                 {/* Reviews List */}
-                <div className="lg:col-span-7 space-y-3">
+                <div className={manageOnly ? "space-y-3" : "lg:col-span-7 space-y-3"}>
                     {loading ? (
                         <div className="bg-white border border-slate-200 rounded-xl p-6 text-sm text-slate-400">
                             Loading reviews...
@@ -227,45 +257,73 @@ export default function SellerReviews({ storeId, storeName, storeUserId, product
                     ) : reviews.length === 0 ? (
                         <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
                             <p className="text-sm text-slate-500">
-                                No reviews yet. Be the first to rate {storeName}!
+                                {manageOnly
+                                    ? "No customer reviews yet."
+                                    : `No reviews yet. Be the first to rate ${storeName}!`}
                             </p>
                         </div>
                     ) : (
-                        reviews.map((rev) => (
-                            <div
-                                key={rev.id}
-                                className="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5"
-                            >
-                                <div className="flex items-center justify-between gap-2 flex-wrap">
-                                    <div className="flex items-center gap-2">
-                                        <span className="font-semibold text-sm text-slate-900">
-                                            {rev.reviewer_name}
-                                        </span>
-                                        <div className="inline-flex items-center gap-0.5">
-                                            {[1, 2, 3, 4, 5].map((s) => (
-                                                <AppIcon
-                                                    key={s}
-                                                    name={s <= rev.rating ? "star-filled" : "star"}
-                                                    size={14}
-                                                    color={s <= rev.rating ? "amber" : "light"}
-                                                />
-                                            ))}
+                        reviews.map((rev) => {
+                            const canDelete = Boolean(
+                                isOwnStore ||
+                                    (authUser && rev.reviewer_user_id === authUser.id)
+                            );
+                            return (
+                                <div
+                                    key={rev.id}
+                                    className="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5"
+                                >
+                                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                                        <div className="flex items-center gap-2">
+                                            <span className="font-semibold text-sm text-slate-900">
+                                                {rev.reviewer_name}
+                                            </span>
+                                            <div className="inline-flex items-center gap-0.5">
+                                                {[1, 2, 3, 4, 5].map((s) => (
+                                                    <AppIcon
+                                                        key={s}
+                                                        name={
+                                                            s <= rev.rating
+                                                                ? "star-filled"
+                                                                : "star"
+                                                        }
+                                                        size={14}
+                                                        color={
+                                                            s <= rev.rating ? "amber" : "light"
+                                                        }
+                                                    />
+                                                ))}
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-[11px] text-slate-400">
+                                                {formatTimeAgo(rev.created_at)}
+                                            </span>
+                                            {canDelete && (
+                                                <button
+                                                    type="button"
+                                                    disabled={deletingId === rev.id}
+                                                    onClick={() => handleDeleteReview(rev.id)}
+                                                    aria-label={`Delete review by ${rev.reviewer_name}`}
+                                                    title="Delete review"
+                                                    className="p-1.5 rounded-lg hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors disabled:opacity-50"
+                                                >
+                                                    <AppIcon name="trash" size={14} color="rose" />
+                                                </button>
+                                            )}
                                         </div>
                                     </div>
-                                    <span className="text-[11px] text-slate-400">
-                                        {formatTimeAgo(rev.created_at)}
-                                    </span>
+                                    {rev.comment && (
+                                        <p
+                                            dir="auto"
+                                            className="text-sm text-slate-600 leading-relaxed"
+                                        >
+                                            {rev.comment}
+                                        </p>
+                                    )}
                                 </div>
-                                {rev.comment && (
-                                    <p
-                                        dir="auto"
-                                        className="text-sm text-slate-600 leading-relaxed"
-                                    >
-                                        {rev.comment}
-                                    </p>
-                                )}
-                            </div>
-                        ))
+                            );
+                        })
                     )}
                 </div>
             </div>

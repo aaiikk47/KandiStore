@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import AppIcon from "@/components/AppIcon";
+import SellerReviews from "@/components/SellerReviews";
 import { buildViberDeepLink, formatPriceMVR } from "@/lib/kanditheemu";
 
 function urlBase64ToUint8Array(base64String) {
@@ -255,6 +256,18 @@ export default function Dashboard() {
                     </div>
                 )}
             </div>
+
+            {/* Customer Reviews Management */}
+            {store?.id && (
+                <div className="bg-white border border-slate-200 rounded-xl p-5">
+                    <SellerReviews
+                        storeId={store.id}
+                        storeName={store.name}
+                        storeUserId={store.userId}
+                        manageOnly
+                    />
+                </div>
+            )}
         </div>
     );
 }
