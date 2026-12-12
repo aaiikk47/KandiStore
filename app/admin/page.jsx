@@ -12,7 +12,6 @@ import { formatPriceMVR, formatTimeAgo, getBusinessTypeMeta } from "@/lib/kandit
 export default function AdminDashboard() {
     const stores = useSelector((state) => state.marketplace.stores);
     const products = useSelector((state) => state.product.list);
-    const buyNowRequests = useSelector((state) => state.marketplace.buyNowRequests);
     const [globalTotalListings, setGlobalTotalListings] = useState(null);
 
     useEffect(() => {
@@ -137,33 +136,8 @@ export default function AdminDashboard() {
                 ))}
             </div>
 
-            {/* Website Analytics Section (DAU / WAU / MAU, Trend Chart & Buyer Actions) */}
+            {/* Website Analytics Summary (Visitor KPIs, Top Viewed Listings & Searches, Top Sellers) */}
             <AdminAnalyticsSection />
-
-            {/* Activity Summary Strip */}
-            <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                    <div className="size-10 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-center shrink-0">
-                        <AppIcon name="shopping-bag" size={18} color="emerald" />
-                    </div>
-                    <div>
-                        <p className="text-sm font-semibold text-slate-900">
-                            {buyNowRequests.length} Total Buy Now{" "}
-                            {buyNowRequests.length === 1 ? "Request" : "Requests"}
-                        </p>
-                        <p className="text-xs text-slate-500">
-                            Direct buyer-to-seller inquiries submitted across KandiStore.
-                        </p>
-                    </div>
-                </div>
-                <Link
-                    href="/shop"
-                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 shrink-0"
-                >
-                    <span>Open Marketplace</span>
-                    <AppIcon name="external-link" size={13} color="slate" />
-                </Link>
-            </div>
 
             {/* Two-Column Mobile-Stacked Lists: Recent Sellers + Recent Listings */}
             <div className="grid lg:grid-cols-2 gap-4 sm:gap-6">
