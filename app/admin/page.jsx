@@ -80,38 +80,13 @@ export default function AdminDashboard() {
     return (
         <div className="max-w-5xl space-y-6 pb-16">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-950">
-                        Master Admin Overview
-                    </h1>
-                    <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                        Community health, registered sellers, and latest KandiStore activity.
-                    </p>
-                </div>
-                <div className="flex items-center gap-2 flex-wrap">
-                    <Link
-                        href="/admin/analytics"
-                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-transform duration-150"
-                    >
-                        <AppIcon name="dashboard" size={15} color="white" />
-                        <span>Analytics</span>
-                    </Link>
-                    <Link
-                        href="/admin/stores"
-                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold transition-colors duration-150"
-                    >
-                        <AppIcon name="shop" size={15} color="emerald" />
-                        <span>All Sellers</span>
-                    </Link>
-                    <Link
-                        href="/admin/admins"
-                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold transition-colors duration-150"
-                    >
-                        <AppIcon name="shield" size={15} color="emerald" />
-                        <span>Admins</span>
-                    </Link>
-                </div>
+            <div>
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-950">
+                    Master Admin Overview
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    Community health, registered sellers, and latest KandiStore activity.
+                </p>
             </div>
 
             {/* Mobile-First 2x2 Stats Grid (No Total Revenue) */}
