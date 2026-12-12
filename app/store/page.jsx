@@ -6,7 +6,9 @@ import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import AppIcon from "@/components/AppIcon";
 import SellerReviews from "@/components/SellerReviews";
+import StoreInsightsCard from "@/components/store/StoreInsightsCard";
 import { buildViberDeepLink, formatPriceMVR } from "@/lib/kanditheemu";
+import { trackEvent } from "@/lib/analytics";
 
 function urlBase64ToUint8Array(base64String) {
     const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -108,6 +110,10 @@ export default function Dashboard() {
             }
 
             setIsPushEnabled(true);
+            trackEvent("push_enable", {
+                storeId: store.id,
+                meta: { role: "seller" },
+            });
             toast.success("Mobile push notifications enabled! You'll get alerts on new orders.");
         } catch {
             toast.error("Could not enable push notifications on this browser.");
@@ -192,6 +198,9 @@ export default function Dashboard() {
                     </div>
                 ))}
             </div>
+
+            {/* Seller Weekly/Monthly Insights */}
+            {store?.id && <StoreInsightsCard storeId={store.id} />}
 
             {/* Recent Buy Now Requests */}
             <div className="bg-white border border-slate-200 rounded-xl p-5">

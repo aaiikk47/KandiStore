@@ -5,6 +5,7 @@ import { useDispatch } from "react-redux";
 import toast from "react-hot-toast";
 import { addBuyNowRequest } from "@/lib/features/marketplace/marketplaceSlice";
 import AppIcon from "./AppIcon";
+import { trackEvent } from "@/lib/analytics";
 import {
     formatPriceMVR,
     buildViberDeepLink,
@@ -21,6 +22,11 @@ export default function BuyNowModal({ product, store, onClose }) {
     const [submitted, setSubmitted] = useState(false);
 
     const copyAccount = async (label, number) => {
+        trackEvent("copy_bank_account", {
+            productId: product?.id,
+            storeId: store?.id || product?.storeId,
+            meta: { bank: label === "MIB" ? "MIB" : "BML" },
+        });
         try {
             await navigator.clipboard.writeText(number);
             toast.success(`${label} account number copied!`);
@@ -67,6 +73,15 @@ export default function BuyNowModal({ product, store, onClose }) {
             );
 
             setSubmitted(true);
+            trackEvent("buy_now_submit", {
+                productId: product.id,
+                storeId: store?.id || product.storeId,
+                category: product.category,
+                meta: {
+                    itemCode: product.itemCode,
+                    wantsDelivery: Boolean(store?.offersDelivery && wantsDelivery),
+                },
+            });
             toast.success("Request sent! The seller will contact you shortly.");
         } catch {
             toast.error("Something went wrong. Try messaging the seller on Viber.");
@@ -76,6 +91,12 @@ export default function BuyNowModal({ product, store, onClose }) {
     };
 
     const handleViberFallback = async () => {
+        trackEvent("viber_click", {
+            productId: product.id,
+            storeId: store?.id || product.storeId,
+            category: product.category,
+            meta: { itemCode: product.itemCode, source: "buy_now_modal" },
+        });
         const msg = buildViberInquiryMessage(product);
         try {
             await navigator.clipboard.writeText(msg);

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { LayoutDashboard, Store, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, BarChart3, Store, ShieldCheck } from "lucide-react";
 
 const BAR_HEIGHT = 64;
 const CIRCLE_SIZE = 46;
@@ -13,6 +13,7 @@ const AdminSidebar = () => {
 
     const sidebarLinks = [
         { name: "Overview", shortName: "Overview", href: "/admin", Icon: LayoutDashboard },
+        { name: "Analytics", shortName: "Analytics", href: "/admin/analytics", Icon: BarChart3 },
         { name: "All Sellers", shortName: "All Sellers", href: "/admin/stores", Icon: Store },
         { name: "Master Admins", shortName: "Admins", href: "/admin/admins", Icon: ShieldCheck },
     ];
@@ -100,7 +101,7 @@ const AdminSidebar = () => {
                 </nav>
             </aside>
 
-            {/* Mobile Full-Width Docked Liquid-Notch Bottom Bar (3 Master Admin Tabs) */}
+            {/* Mobile Full-Width Docked Liquid-Notch Bottom Bar (4 Master Admin Tabs) */}
             <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 select-none">
                 <nav
                     ref={barRef}
@@ -147,8 +148,8 @@ const AdminSidebar = () => {
                         </div>
                     </div>
 
-                    {/* 3 Equal Columns with Aligned Bottom Labels */}
-                    <div className="relative z-10 grid grid-cols-3 h-full">
+                    {/* 4 Equal Columns with Aligned Bottom Labels */}
+                    <div className="relative z-10 grid grid-cols-4 h-full">
                         {sidebarLinks.map((link, idx) => {
                             const active = idx === activeIndex;
                             const IconComp = link.Icon;

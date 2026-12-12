@@ -5,6 +5,7 @@ import { useDispatch } from "react-redux";
 import toast from "react-hot-toast";
 import { Share, PlusSquare, Smartphone, Bell, X, CheckCircle2 } from "lucide-react";
 import { setStoreFollowerCount } from "@/lib/features/marketplace/marketplaceSlice";
+import { trackEvent } from "@/lib/analytics";
 
 const FOLLOWER_TOKEN_KEY = "kandistore_follower_token";
 const FOLLOWED_CACHE_KEY = "kandistore_followed_stores";
@@ -194,12 +195,20 @@ export function CustomerAlertsProvider({ children }) {
                 }
 
                 if (nextFollowing) {
+                    trackEvent("store_follow", {
+                        storeId,
+                        meta: { action: "follow" },
+                    });
                     toast.success(
                         pushEnabled
                             ? `Following ${storeName || "seller"} — you'll get notified on new listings!`
                             : `Following ${storeName || "seller"}! Tap the bell to get mobile alerts.`
                     );
                 } else {
+                    trackEvent("store_follow", {
+                        storeId,
+                        meta: { action: "unfollow" },
+                    });
                     toast.success(`Unfollowed ${storeName || "seller"}.`);
                 }
                 return nextFollowing;
@@ -277,6 +286,10 @@ export function CustomerAlertsProvider({ children }) {
 
                 setPushEnabled(true);
                 setNotifyAllListings(Boolean(data.notifyAllListings));
+                trackEvent("push_enable", {
+                    storeId: followStoreId || null,
+                    meta: { role: "customer" },
+                });
 
                 if (data.followedStoreId) {
                     setFollowedStoreIds((prev) => {

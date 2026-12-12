@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import ProductCard from "@/components/ProductCard";
 import AppIcon from "@/components/AppIcon";
 import SellerReviews from "@/components/SellerReviews";
@@ -10,6 +11,7 @@ import { useSelector } from "react-redux";
 import Image from "next/image";
 import toast from "react-hot-toast";
 import { getBusinessTypeMeta, buildViberDeepLink } from "@/lib/kanditheemu";
+import { trackEvent } from "@/lib/analytics";
 
 export default function StoreShop() {
     const { username } = useParams();
@@ -17,6 +19,14 @@ export default function StoreShop() {
     const products = useSelector((state) => state.product.list);
 
     const storeInfo = stores.find((s) => s.username === username);
+
+    useEffect(() => {
+        if (!storeInfo?.id || storeInfo.isBanned) return;
+        trackEvent("store_view", {
+            storeId: storeInfo.id,
+            meta: { username: storeInfo.username },
+        });
+    }, [storeInfo?.id, storeInfo?.isBanned, storeInfo?.username]);
 
     if (!storeInfo) {
         return (
@@ -111,6 +121,12 @@ export default function StoreShop() {
                                         href={buildViberDeepLink(storeInfo.contact)}
                                         target="_blank"
                                         rel="noreferrer"
+                                        onClick={() =>
+                                            trackEvent("viber_click", {
+                                                storeId: storeInfo.id,
+                                                meta: { source: "store_profile" },
+                                            })
+                                        }
                                         className="px-4 py-2 rounded-lg bg-purple-700 hover:bg-purple-800 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-transform duration-150"
                                     >
                                         <AppIcon name="chat" size={15} color="white" />
@@ -118,6 +134,12 @@ export default function StoreShop() {
                                     </a>
                                     <a
                                         href={`tel:${storeInfo.contact}`}
+                                        onClick={() =>
+                                            trackEvent("call_click", {
+                                                storeId: storeInfo.id,
+                                                meta: { source: "store_profile" },
+                                            })
+                                        }
                                         className="px-4 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 active:scale-[0.98] text-slate-900 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-transform duration-150"
                                     >
                                         <AppIcon name="phone" size={15} color="ink" />
@@ -145,6 +167,10 @@ export default function StoreShop() {
                                             type="button"
                                             onClick={() => {
                                                 navigator.clipboard?.writeText(storeInfo.bmlAccountNumber);
+                                                trackEvent("copy_bank_account", {
+                                                    storeId: storeInfo.id,
+                                                    meta: { bank: "BML" },
+                                                });
                                                 toast.success("BML account number copied!");
                                             }}
                                             className="inline-flex items-center gap-1 text-emerald-700 font-semibold hover:underline"
@@ -164,6 +190,10 @@ export default function StoreShop() {
                                             type="button"
                                             onClick={() => {
                                                 navigator.clipboard?.writeText(storeInfo.mibAccountNumber);
+                                                trackEvent("copy_bank_account", {
+                                                    storeId: storeInfo.id,
+                                                    meta: { bank: "MIB" },
+                                                });
                                                 toast.success("MIB account number copied!");
                                             }}
                                             className="inline-flex items-center gap-1 text-emerald-700 font-semibold hover:underline"

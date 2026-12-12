@@ -1,12 +1,13 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import ProductCard from "@/components/ProductCard";
 import AppIcon from "@/components/AppIcon";
 import CustomSelect from "@/components/CustomSelect";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSelector } from "react-redux";
 import { ISLAND_CATEGORIES, BUSINESS_TYPES } from "@/lib/kanditheemu";
+import { trackEvent } from "@/lib/analytics";
 
 function ShopContent() {
     const searchParams = useSearchParams();
@@ -48,6 +49,25 @@ function ShopContent() {
         }
         return true;
     });
+
+    const lastTrackedSearchRef = useRef("");
+    useEffect(() => {
+        const q = activeSearch.trim();
+        if (!q || products.length === 0) return;
+        const key = `${q.toLowerCase()}|${filteredProducts.length}`;
+        if (lastTrackedSearchRef.current === key) return;
+        lastTrackedSearchRef.current = key;
+
+        trackEvent("search", {
+            path: "/shop",
+            dedupeSuffix: q.toLowerCase(),
+            meta: {
+                query: q,
+                resultsCount: filteredProducts.length,
+                zeroResults: filteredProducts.length === 0,
+            },
+        });
+    }, [activeSearch, filteredProducts.length, products.length]);
 
     const resetFilters = () => {
         setListingType("ALL");
@@ -103,7 +123,14 @@ function ShopContent() {
                             <button
                                 key={tab.value}
                                 type="button"
-                                onClick={() => setListingType(tab.value)}
+                                onClick={() => {
+                                    setListingType(tab.value);
+                                    if (tab.value !== "ALL") {
+                                        trackEvent("filter_apply", {
+                                            meta: { filterType: "listing_type", value: tab.value },
+                                        });
+                                    }
+                                }}
                                 className={`h-8 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-semibold transition-colors duration-150 ${
                                     active
                                         ? "bg-slate-950 text-white"
@@ -128,7 +155,15 @@ function ShopContent() {
                         size="sm"
                         ariaLabel="Filter by seller type"
                         value={selectedBusinessType}
-                        onChange={(e) => setSelectedBusinessType(e.target.value)}
+                        onChange={(e) => {
+                            const val = e.target.value;
+                            setSelectedBusinessType(val);
+                            if (val !== "ALL") {
+                                trackEvent("filter_apply", {
+                                    meta: { filterType: "business_type", value: val },
+                                });
+                            }
+                        }}
                         options={businessFilterOptions}
                         className="w-44 sm:w-48"
                     />
@@ -165,7 +200,13 @@ function ShopContent() {
                             <button
                                 key={cat}
                                 type="button"
-                                onClick={() => setSelectedCategory(cat)}
+                                onClick={() => {
+                                    setSelectedCategory(cat);
+                                    trackEvent("filter_apply", {
+                                        category: cat,
+                                        meta: { filterType: "category", value: cat },
+                                    });
+                                }}
                                 className={`h-8 px-3 rounded-lg text-xs font-medium shrink-0 transition-colors duration-150 ${
                                     selectedCategory === cat
                                         ? "bg-emerald-700 text-white"

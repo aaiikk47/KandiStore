@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSelector } from "react-redux";
@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import BuyNowModal from "./BuyNowModal";
 import AppIcon from "./AppIcon";
 import SellerFollowActions from "./SellerFollowActions";
+import { trackEvent } from "@/lib/analytics";
 import {
     formatPriceMVR,
     getBusinessTypeMeta,
@@ -27,7 +28,26 @@ const ProductDetails = ({ product }) => {
 
     const isAnnouncement = product.listingType === "ANNOUNCEMENT";
 
+    useEffect(() => {
+        if (!product?.id) return;
+        trackEvent("product_view", {
+            productId: product.id,
+            storeId: store?.id || product.storeId,
+            category: product.category,
+            meta: {
+                itemCode: product.itemCode,
+                listingType: product.listingType || "ITEM",
+            },
+        });
+    }, [product?.id, product?.storeId, product?.category, product?.itemCode, product?.listingType, store?.id]);
+
     const copyItemCode = async () => {
+        trackEvent("copy_item_code", {
+            productId: product.id,
+            storeId: store?.id || product.storeId,
+            category: product.category,
+            meta: { itemCode: product.itemCode, source: "product_page" },
+        });
         try {
             await navigator.clipboard.writeText(product.itemCode);
             toast.success(`Copied Item Code: ${product.itemCode}`);
@@ -37,6 +57,12 @@ const ProductDetails = ({ product }) => {
     };
 
     const handleViberMessage = async () => {
+        trackEvent("viber_click", {
+            productId: product.id,
+            storeId: store?.id || product.storeId,
+            category: product.category,
+            meta: { itemCode: product.itemCode, source: "product_page" },
+        });
         const msg = buildViberInquiryMessage(product);
         try {
             await navigator.clipboard.writeText(msg);
@@ -48,6 +74,12 @@ const ProductDetails = ({ product }) => {
     };
 
     const handleShareToViber = async () => {
+        trackEvent("share_viber", {
+            productId: product.id,
+            storeId: store?.id || product.storeId,
+            category: product.category,
+            meta: { itemCode: product.itemCode, source: "product_page" },
+        });
         const res = await shareListingToViber(product);
         if (res.method === "viber-fallback") {
             toast.success("Photo link, name, price & details copied! Opening Viber...");
@@ -185,7 +217,15 @@ const ProductDetails = ({ product }) => {
                         <button
                             type="button"
                             disabled={!product.inStock}
-                            onClick={() => setShowBuyNow(true)}
+                            onClick={() => {
+                                trackEvent("buy_now_open", {
+                                    productId: product.id,
+                                    storeId: store?.id || product.storeId,
+                                    category: product.category,
+                                    meta: { itemCode: product.itemCode, source: "product_page" },
+                                });
+                                setShowBuyNow(true);
+                            }}
                             className="flex-1 min-w-[160px] py-3 px-6 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] disabled:bg-slate-300 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-transform duration-150"
                         >
                             <AppIcon name="shopping-bag" size={17} color="white" />
@@ -207,6 +247,14 @@ const ProductDetails = ({ product }) => {
                     {store?.contact && (
                         <a
                             href={`tel:${store.contact}`}
+                            onClick={() =>
+                                trackEvent("call_click", {
+                                    productId: product.id,
+                                    storeId: store?.id || product.storeId,
+                                    category: product.category,
+                                    meta: { itemCode: product.itemCode, source: "product_page" },
+                                })
+                            }
                             className="py-3 px-5 rounded-lg border border-slate-300 hover:bg-slate-50 active:scale-[0.98] text-slate-900 font-semibold text-sm flex items-center justify-center gap-2 transition-transform duration-150"
                         >
                             <AppIcon name="phone" size={16} color="ink" />
@@ -330,6 +378,11 @@ const ProductDetails = ({ product }) => {
                                             type="button"
                                             onClick={() => {
                                                 navigator.clipboard?.writeText(store.bmlAccountNumber);
+                                                trackEvent("copy_bank_account", {
+                                                    productId: product.id,
+                                                    storeId: store?.id || product.storeId,
+                                                    meta: { bank: "BML" },
+                                                });
                                                 toast.success("BML account copied");
                                             }}
                                             className="text-emerald-700 font-semibold hover:underline"
@@ -351,6 +404,11 @@ const ProductDetails = ({ product }) => {
                                             type="button"
                                             onClick={() => {
                                                 navigator.clipboard?.writeText(store.mibAccountNumber);
+                                                trackEvent("copy_bank_account", {
+                                                    productId: product.id,
+                                                    storeId: store?.id || product.storeId,
+                                                    meta: { bank: "MIB" },
+                                                });
                                                 toast.success("MIB account copied");
                                             }}
                                             className="text-emerald-700 font-semibold hover:underline"

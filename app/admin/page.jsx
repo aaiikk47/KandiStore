@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useSelector } from "react-redux";
 import AppIcon from "@/components/AppIcon";
+import AdminAnalyticsSection from "@/components/admin/AdminAnalyticsSection";
 import { createClient } from "@/lib/supabase/client";
 import { formatPriceMVR, formatTimeAgo, getBusinessTypeMeta } from "@/lib/kanditheemu";
 
@@ -89,12 +90,19 @@ export default function AdminDashboard() {
                         Community health, registered sellers, and latest KandiStore activity.
                     </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                     <Link
-                        href="/admin/stores"
+                        href="/admin/analytics"
                         className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-transform duration-150"
                     >
-                        <AppIcon name="shop" size={15} color="white" />
+                        <AppIcon name="dashboard" size={15} color="white" />
+                        <span>Analytics</span>
+                    </Link>
+                    <Link
+                        href="/admin/stores"
+                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold transition-colors duration-150"
+                    >
+                        <AppIcon name="shop" size={15} color="emerald" />
                         <span>All Sellers</span>
                     </Link>
                     <Link
@@ -128,6 +136,9 @@ export default function AdminDashboard() {
                     </div>
                 ))}
             </div>
+
+            {/* Website Analytics Section (DAU / WAU / MAU, Trend Chart & Buyer Actions) */}
+            <AdminAnalyticsSection />
 
             {/* Activity Summary Strip */}
             <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
